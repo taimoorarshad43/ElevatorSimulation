@@ -3,15 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{A95A0BBF-390A-4D5E-9929-C41A17985B46}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{A87D11F9-CF26-422C-8ED5-8DA575FCB203}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSimulation.Core", "src\ElevatorSimulation.Core\ElevatorSimulation.Core.csproj", "{59445BFA-D76F-4866-BB72-077291A5B9B6}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSimulation.Cli", "src\ElevatorSimulation.Cli\ElevatorSimulation.Cli.csproj", "{28FC1E3D-B130-48A3-B033-65ED82774A60}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{4A7FDFEF-5393-4FB8-ABFD-F9428B0ECBFE}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSimulation.Tests", "tests\ElevatorSimulation.Tests\ElevatorSimulation.Tests.csproj", "{D63F38C8-0C50-4E77-88F2-A4559DB374FC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSimulation.Cli", "src\ElevatorSimulation.Cli\ElevatorSimulation.Cli.csproj", "{1CFD3AC8-74EF-4FED-A7FA-67AA724571DD}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -22,22 +16,12 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{59445BFA-D76F-4866-BB72-077291A5B9B6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{59445BFA-D76F-4866-BB72-077291A5B9B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{59445BFA-D76F-4866-BB72-077291A5B9B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{59445BFA-D76F-4866-BB72-077291A5B9B6}.Release|Any CPU.Build.0 = Release|Any CPU
-		{28FC1E3D-B130-48A3-B033-65ED82774A60}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{28FC1E3D-B130-48A3-B033-65ED82774A60}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{28FC1E3D-B130-48A3-B033-65ED82774A60}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{28FC1E3D-B130-48A3-B033-65ED82774A60}.Release|Any CPU.Build.0 = Release|Any CPU
-		{D63F38C8-0C50-4E77-88F2-A4559DB374FC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{D63F38C8-0C50-4E77-88F2-A4559DB374FC}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{D63F38C8-0C50-4E77-88F2-A4559DB374FC}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{D63F38C8-0C50-4E77-88F2-A4559DB374FC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1CFD3AC8-74EF-4FED-A7FA-67AA724571DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1CFD3AC8-74EF-4FED-A7FA-67AA724571DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1CFD3AC8-74EF-4FED-A7FA-67AA724571DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1CFD3AC8-74EF-4FED-A7FA-67AA724571DD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{59445BFA-D76F-4866-BB72-077291A5B9B6} = {A95A0BBF-390A-4D5E-9929-C41A17985B46}
-		{28FC1E3D-B130-48A3-B033-65ED82774A60} = {A95A0BBF-390A-4D5E-9929-C41A17985B46}
-		{D63F38C8-0C50-4E77-88F2-A4559DB374FC} = {4A7FDFEF-5393-4FB8-ABFD-F9428B0ECBFE}
+		{1CFD3AC8-74EF-4FED-A7FA-67AA724571DD} = {A87D11F9-CF26-422C-8ED5-8DA575FCB203}
 	EndGlobalSection
 EndGlobal
