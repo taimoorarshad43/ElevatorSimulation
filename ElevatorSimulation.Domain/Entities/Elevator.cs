@@ -1,4 +1,4 @@
-namespace ElevatorSimulation.Cli;
+namespace ElevatorSimulation.Domain.Entities;
 
 public sealed class Elevator
 {

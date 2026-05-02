@@ -3,9 +3,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{A87D11F9-CF26-422C-8ED5-8DA575FCB203}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSimulation.Domain", "ElevatorSimulation.Domain\ElevatorSimulation.Domain.csproj", "{4863143D-AB86-4630-95ED-EDBAD83976B6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSimulation.Cli", "src\ElevatorSimulation.Cli\ElevatorSimulation.Cli.csproj", "{1CFD3AC8-74EF-4FED-A7FA-67AA724571DD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSimulation.Application", "ElevatorSimulation.Application\ElevatorSimulation.Application.csproj", "{191FC159-418B-4A40-818A-752F7506CFD1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSimulation.Cli", "ElevatorSimulation.Cli\ElevatorSimulation.Cli.csproj", "{8A431020-F2F7-4BF6-82A4-A2C365F8BBA4}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -16,12 +18,17 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{1CFD3AC8-74EF-4FED-A7FA-67AA724571DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{1CFD3AC8-74EF-4FED-A7FA-67AA724571DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{1CFD3AC8-74EF-4FED-A7FA-67AA724571DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{1CFD3AC8-74EF-4FED-A7FA-67AA724571DD}.Release|Any CPU.Build.0 = Release|Any CPU
-	EndGlobalSection
-	GlobalSection(NestedProjects) = preSolution
-		{1CFD3AC8-74EF-4FED-A7FA-67AA724571DD} = {A87D11F9-CF26-422C-8ED5-8DA575FCB203}
+		{4863143D-AB86-4630-95ED-EDBAD83976B6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4863143D-AB86-4630-95ED-EDBAD83976B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4863143D-AB86-4630-95ED-EDBAD83976B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4863143D-AB86-4630-95ED-EDBAD83976B6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{191FC159-418B-4A40-818A-752F7506CFD1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{191FC159-418B-4A40-818A-752F7506CFD1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{191FC159-418B-4A40-818A-752F7506CFD1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{191FC159-418B-4A40-818A-752F7506CFD1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8A431020-F2F7-4BF6-82A4-A2C365F8BBA4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8A431020-F2F7-4BF6-82A4-A2C365F8BBA4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8A431020-F2F7-4BF6-82A4-A2C365F8BBA4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8A431020-F2F7-4BF6-82A4-A2C365F8BBA4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

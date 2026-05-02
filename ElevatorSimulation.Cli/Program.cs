@@ -1,6 +1,8 @@
-﻿using ElevatorSimulation.Cli;
+﻿using ElevatorSimulation.Application.Controllers;
+using ElevatorSimulation.Application.Services;
+using ElevatorSimulation.Domain.Requests;
 
-var controller = new ElevatorController();
+var controller = new ElevatorController(new NearestElevatorScheduler());
 
 Console.WriteLine("Simple Elevator CLI");
 Console.WriteLine("Commands: status | hall <floor> <up|down> | dest <elevatorId> <floor> | step [count] | help | quit");
@@ -33,7 +35,8 @@ while (true)
                 break;
             }
 
-            var hallOk = controller.RequestElevator(hallFloor, parts[2]);
+            var hallRequest = new HallRequest(hallFloor, parts[2]);
+            var hallOk = controller.HandleHallRequest(hallRequest);
             Console.WriteLine(hallOk ? "Hall call accepted." : "Hall call rejected.");
             break;
 
@@ -46,7 +49,8 @@ while (true)
                 break;
             }
 
-            var destOk = controller.AddDestination(elevatorId, destinationFloor);
+            var carRequest = new CarRequest(elevatorId, destinationFloor);
+            var destOk = controller.HandleCarRequest(carRequest);
             Console.WriteLine(destOk ? "Destination accepted." : "Destination rejected.");
             break;
 
