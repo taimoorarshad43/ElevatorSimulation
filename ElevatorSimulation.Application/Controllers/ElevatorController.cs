@@ -7,12 +7,16 @@ namespace ElevatorSimulation.Application.Controllers;
 
 public sealed class ElevatorController
 {
+    // Makes elevators list and a scheduler
     private readonly List<Elevator> _elevators = [];
     private readonly IElevatorScheduler _scheduler;
 
+    // Floors are hardcoded for now but will be variable soon
     private const int MinFloor = 0;
     private const int MaxFloor = 9;
 
+    // Constructor initializes the scheduler and should take a variable number of elevators (right now we hardcode 3)
+    // Takes a scheduler and a routing strategy
     public ElevatorController(IElevatorScheduler scheduler, IElevatorRoutingStrategy routing)
     {
         _scheduler = scheduler;
@@ -23,6 +27,7 @@ public sealed class ElevatorController
         }
     }
 
+    // Where we can handle request and add new requests to the elevator later (priority, VIP, etc.)
     public bool HandleHallRequest(HallRequest request)
     {
         if (!IsValidFloor(request.Floor)) return false;
@@ -41,6 +46,7 @@ public sealed class ElevatorController
         return elevator.AddStop(request.Floor, MinFloor, MaxFloor);
     }
 
+    // All this does is call the step method on each elevator
     public void Step()
     {
         foreach (var elevator in _elevators)
@@ -49,6 +55,8 @@ public sealed class ElevatorController
         }
     }
 
+    // For a CLI interface, we need to get the status of the elevators
+    // Returns a status string for each elevator
     public IReadOnlyList<string> GetStatusLines()
     {
         return _elevators.Select(elevator =>
@@ -60,6 +68,7 @@ public sealed class ElevatorController
         }).ToList();
     }
 
+    // Helper function to check if the floor is valid
     private static bool IsValidFloor(int floor)
         => floor >= MinFloor && floor <= MaxFloor;
 }

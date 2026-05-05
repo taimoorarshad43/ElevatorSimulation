@@ -4,9 +4,7 @@ using ElevatorSimulation.Domain.Interfaces;
 
 namespace ElevatorSimulation.Domain.Routing;
 
-/// <summary>
-/// Each step moves one floor toward the geometrically nearest pending stop (SSTF-like).
-/// </summary>
+// Each step moves one floor toward the geometrically nearest pending stop (SSTF-like).
 public sealed class NearestStopRoutingStrategy : IElevatorRoutingStrategy
 {
     public void Step(Elevator elevator, int minFloor, int maxFloor)

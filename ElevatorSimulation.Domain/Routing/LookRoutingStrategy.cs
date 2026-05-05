@@ -4,14 +4,13 @@ using ElevatorSimulation.Domain.Interfaces;
 
 namespace ElevatorSimulation.Domain.Routing;
 
-/// <summary>
-/// LOOK: sweep in the current direction only as far as the outermost pending stop,
-/// then reverse (does not ride to blank roof/ground like classic SCAN).
-/// </summary>
+// LOOK: sweep in the current direction only as far as the outermost pending stop,
+// then reverse (does not ride to blank roof/ground like classic SCAN).
 public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
 {
     public void Step(Elevator elevator, int minFloor, int maxFloor)
     {
+        // If there are no stops, set the direction to idle, nothing else to do
         if (elevator.Stops.Count == 0)
         {
             elevator.SetDirectionForRouting(Direction.Idle);

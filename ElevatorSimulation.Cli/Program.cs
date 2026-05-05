@@ -4,6 +4,7 @@ using ElevatorSimulation.Domain.Enums;
 using ElevatorSimulation.Domain.Requests;
 using ElevatorSimulation.Domain.Routing;
 
+// Default routing strategy is LOOK - will add SCAN, FCFS, etc. later
 var controller = new ElevatorController(new NearestElevatorScheduler(), new LookRoutingStrategy());
 
 Console.WriteLine("Simple Elevator CLI");

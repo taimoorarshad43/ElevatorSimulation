@@ -8,6 +8,8 @@ public sealed class Elevator
     private readonly SortedSet<int> _stops = [];
     private readonly IElevatorRoutingStrategy _routing;
 
+    // Constructor
+    // Give the elevator an id, start floor, and routing strategy
     public Elevator(int id, int startFloor, IElevatorRoutingStrategy routing)
     {
         Id = id;
@@ -24,16 +26,19 @@ public sealed class Elevator
 
     public IReadOnlyCollection<int> Stops => _stops;
 
+    // Step is where we put the routing strategy to work
     public void Step(int minFloor, int maxFloor)
         => _routing.Step(this, minFloor, maxFloor);
 
     public bool AddStop(int floor, int minFloor, int maxFloor)
     {
+        // Safety check
         if (floor < minFloor || floor > maxFloor)
         {
             return false;
         }
 
+        // If the floor is the current floor, we don't need to add it
         if (floor == CurrentFloor)
         {
             return true;
