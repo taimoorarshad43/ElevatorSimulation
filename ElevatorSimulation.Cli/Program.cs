@@ -1,12 +1,14 @@
 ﻿using ElevatorSimulation.Application.Controllers;
 using ElevatorSimulation.Application.Services;
 using ElevatorSimulation.Domain.Requests;
+using ElevatorSimulation.Domain.Routing;
 
-var controller = new ElevatorController(new NearestElevatorScheduler());
+var controller = new ElevatorController(new NearestElevatorScheduler(), new LookRoutingStrategy());
 
 Console.WriteLine("Simple Elevator CLI");
 Console.WriteLine("Commands: status | hall <floor> <up|down> | dest <elevatorId> <floor> | step [count] | help | quit");
 
+// Main loop, will continue running
 while (true)
 {
     Console.Write("> ");

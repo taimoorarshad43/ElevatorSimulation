@@ -12,13 +12,13 @@ public sealed class ElevatorController
     private const int MinFloor = 0;
     private const int MaxFloor = 9;
 
-    public ElevatorController(IElevatorScheduler scheduler)
+    public ElevatorController(IElevatorScheduler scheduler, IElevatorRoutingStrategy routing)
     {
         _scheduler = scheduler;
 
         for (var i = 0; i < 3; i++)
         {
-            _elevators.Add(new Elevator(i, MinFloor));
+            _elevators.Add(new Elevator(i, MinFloor, routing));
         }
     }
 

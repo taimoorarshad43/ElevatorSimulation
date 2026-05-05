@@ -1,14 +1,24 @@
 namespace ElevatorSimulation.Domain.Entities;
 
+/// <summary>
+/// Pluggable per-step car routing (LOOK, SCAN, FCFS, …). Implementations call the internal helpers on <see cref="Elevator"/>.
+/// </summary>
+public interface IElevatorRoutingStrategy
+{
+    void Step(Elevator elevator, int minFloor, int maxFloor);
+}
+
 public sealed class Elevator
 {
     private readonly SortedSet<int> _stops = [];
+    private readonly IElevatorRoutingStrategy _routing;
 
-    public Elevator(int id, int startFloor)
+    public Elevator(int id, int startFloor, IElevatorRoutingStrategy routing)
     {
         Id = id;
         CurrentFloor = startFloor;
         Direction = "IDLE";
+        _routing = routing;
     }
 
     public int Id { get; }
@@ -18,6 +28,9 @@ public sealed class Elevator
     public string Direction { get; private set; }
 
     public IReadOnlyCollection<int> Stops => _stops;
+
+    public void Step(int minFloor, int maxFloor)
+        => _routing.Step(this, minFloor, maxFloor);
 
     public bool AddStop(int floor, int minFloor, int maxFloor)
     {
@@ -34,48 +47,29 @@ public sealed class Elevator
         return _stops.Add(floor);
     }
 
-    public void Step(int minFloor, int maxFloor)
+    internal void SetDirectionForRouting(string direction)
+        => Direction = direction;
+
+    internal void MoveOneFloorUp(int maxFloor)
     {
-        if (_stops.Count == 0)
+        if (CurrentFloor < maxFloor)
         {
-            Direction = "IDLE";
-            return;
+            CurrentFloor++;
         }
 
-        // Keep this simple for learning: always move toward the nearest pending stop.
-        var next = _stops.MinBy(stop => Math.Abs(stop - CurrentFloor));
-        if (next == CurrentFloor)
-        {
-            _stops.Remove(next);
-            Direction = "IDLE";
-            return;
-        }
-
-        if (next > CurrentFloor)
-        {
-            Direction = "UP";
-            if (CurrentFloor < maxFloor)
-            {
-                CurrentFloor++;
-            }
-        }
-        else
-        {
-            Direction = "DOWN";
-            if (CurrentFloor > minFloor)
-            {
-                CurrentFloor--;
-            }
-        }
-
-        if (_stops.Contains(CurrentFloor))
-        {
-            _stops.Remove(CurrentFloor);
-        }
-
-        if (_stops.Count == 0)
-        {
-            Direction = "IDLE";
-        }
+        Direction = "UP";
     }
+
+    internal void MoveOneFloorDown(int minFloor)
+    {
+        if (CurrentFloor > minFloor)
+        {
+            CurrentFloor--;
+        }
+
+        Direction = "DOWN";
+    }
+
+    internal void RemoveStopAtCurrentFloorIfPresent()
+        => _stops.Remove(CurrentFloor);
 }
