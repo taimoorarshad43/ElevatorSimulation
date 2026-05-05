@@ -1,4 +1,5 @@
 using ElevatorSimulation.Domain.Entities;
+using ElevatorSimulation.Domain.Enums;
 using ElevatorSimulation.Domain.Interfaces;
 
 namespace ElevatorSimulation.Domain.Routing;
@@ -13,18 +14,18 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
     {
         if (elevator.Stops.Count == 0)
         {
-            elevator.SetDirectionForRouting("IDLE");
+            elevator.SetDirectionForRouting(Direction.Idle);
             return;
         }
 
         EstablishDirectionIfIdle(elevator);
 
-        if (elevator.Direction == "IDLE")
+        if (elevator.Direction == Direction.Idle)
         {
             return;
         }
 
-        if (elevator.Direction == "UP")
+        if (elevator.Direction == Direction.Up)
         {
             var above = elevator.Stops.Where(s => s > elevator.CurrentFloor).ToList();
             if (above.Count > 0)
@@ -40,7 +41,7 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
                 var below = elevator.Stops.Where(s => s < elevator.CurrentFloor).ToList();
                 if (below.Count > 0)
                 {
-                    elevator.SetDirectionForRouting("DOWN");
+                    elevator.SetDirectionForRouting(Direction.Down);
                     var target = below.Max();
                     if (elevator.CurrentFloor > target)
                     {
@@ -49,11 +50,11 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
                 }
                 else
                 {
-                    elevator.SetDirectionForRouting("IDLE");
+                    elevator.SetDirectionForRouting(Direction.Idle);
                 }
             }
         }
-        else if (elevator.Direction == "DOWN")
+        else if (elevator.Direction == Direction.Down)
         {
             var below = elevator.Stops.Where(s => s < elevator.CurrentFloor).ToList();
             if (below.Count > 0)
@@ -69,7 +70,7 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
                 var above = elevator.Stops.Where(s => s > elevator.CurrentFloor).ToList();
                 if (above.Count > 0)
                 {
-                    elevator.SetDirectionForRouting("UP");
+                    elevator.SetDirectionForRouting(Direction.Up);
                     var target = above.Min();
                     if (elevator.CurrentFloor < target)
                     {
@@ -78,7 +79,7 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
                 }
                 else
                 {
-                    elevator.SetDirectionForRouting("IDLE");
+                    elevator.SetDirectionForRouting(Direction.Idle);
                 }
             }
         }
@@ -87,13 +88,13 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
 
         if (elevator.Stops.Count == 0)
         {
-            elevator.SetDirectionForRouting("IDLE");
+            elevator.SetDirectionForRouting(Direction.Idle);
         }
     }
 
     private static void EstablishDirectionIfIdle(Elevator elevator)
     {
-        if (elevator.Direction != "IDLE")
+        if (elevator.Direction != Direction.Idle)
         {
             return;
         }
@@ -109,11 +110,11 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
 
         if (above.Count > 0 && below.Count == 0)
         {
-            elevator.SetDirectionForRouting("UP");
+            elevator.SetDirectionForRouting(Direction.Up);
         }
         else if (below.Count > 0 && above.Count == 0)
         {
-            elevator.SetDirectionForRouting("DOWN");
+            elevator.SetDirectionForRouting(Direction.Down);
         }
         else if (above.Count > 0 && below.Count > 0)
         {
@@ -123,15 +124,15 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
             var downDist = elevator.CurrentFloor - nearestDown;
             if (upDist < downDist)
             {
-                elevator.SetDirectionForRouting("UP");
+                elevator.SetDirectionForRouting(Direction.Up);
             }
             else if (downDist < upDist)
             {
-                elevator.SetDirectionForRouting("DOWN");
+                elevator.SetDirectionForRouting(Direction.Down);
             }
             else
             {
-                elevator.SetDirectionForRouting("UP");
+                elevator.SetDirectionForRouting(Direction.Up);
             }
         }
     }

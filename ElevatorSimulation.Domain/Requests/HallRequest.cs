@@ -1,10 +1,11 @@
+using ElevatorSimulation.Domain.Enums;
 namespace ElevatorSimulation.Domain.Requests;
 
 public sealed class HallRequest : ElevatorRequest
 {
-    public string Direction { get; }
+    public Direction Direction { get; }
 
-    public HallRequest(int floor, string direction) : base(floor)
+    public HallRequest(int floor, Direction direction) : base(floor)
     {
         Direction = direction;
     }

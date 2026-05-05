@@ -1,4 +1,5 @@
 using ElevatorSimulation.Domain.Entities;
+using ElevatorSimulation.Domain.Enums;
 using ElevatorSimulation.Domain.Interfaces;
 
 namespace ElevatorSimulation.Domain.Routing;
@@ -12,7 +13,7 @@ public sealed class NearestStopRoutingStrategy : IElevatorRoutingStrategy
     {
         if (elevator.Stops.Count == 0)
         {
-            elevator.SetDirectionForRouting("IDLE");
+            elevator.SetDirectionForRouting(Direction.Idle);
             return;
         }
 
@@ -20,7 +21,7 @@ public sealed class NearestStopRoutingStrategy : IElevatorRoutingStrategy
         if (next == elevator.CurrentFloor)
         {
             elevator.RemoveStopAtCurrentFloorIfPresent();
-            elevator.SetDirectionForRouting("IDLE");
+            elevator.SetDirectionForRouting(Direction.Idle);
             return;
         }
 
@@ -37,7 +38,7 @@ public sealed class NearestStopRoutingStrategy : IElevatorRoutingStrategy
 
         if (elevator.Stops.Count == 0)
         {
-            elevator.SetDirectionForRouting("IDLE");
+            elevator.SetDirectionForRouting(Direction.Idle);
         }
     }
 }

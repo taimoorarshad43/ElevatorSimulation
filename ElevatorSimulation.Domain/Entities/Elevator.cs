@@ -1,4 +1,5 @@
 using ElevatorSimulation.Domain.Interfaces;
+using ElevatorSimulation.Domain.Enums;
 
 namespace ElevatorSimulation.Domain.Entities;
 
@@ -11,7 +12,7 @@ public sealed class Elevator
     {
         Id = id;
         CurrentFloor = startFloor;
-        Direction = "IDLE";
+        Direction = Direction.Idle;
         _routing = routing;
     }
 
@@ -19,7 +20,7 @@ public sealed class Elevator
 
     public int CurrentFloor { get; private set; }
 
-    public string Direction { get; private set; }
+    public Direction Direction { get; private set; }
 
     public IReadOnlyCollection<int> Stops => _stops;
 
@@ -41,7 +42,7 @@ public sealed class Elevator
         return _stops.Add(floor);
     }
 
-    internal void SetDirectionForRouting(string direction)
+    internal void SetDirectionForRouting(Direction direction)
         => Direction = direction;
 
     internal void MoveOneFloorUp(int maxFloor)
@@ -51,7 +52,7 @@ public sealed class Elevator
             CurrentFloor++;
         }
 
-        Direction = "UP";
+        Direction = Direction.Up;
     }
 
     internal void MoveOneFloorDown(int minFloor)
@@ -61,7 +62,7 @@ public sealed class Elevator
             CurrentFloor--;
         }
 
-        Direction = "DOWN";
+        Direction = Direction.Down;
     }
 
     internal void RemoveStopAtCurrentFloorIfPresent()

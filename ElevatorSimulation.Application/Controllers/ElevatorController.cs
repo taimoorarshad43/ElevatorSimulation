@@ -26,8 +26,6 @@ public sealed class ElevatorController
     public bool HandleHallRequest(HallRequest request)
     {
         if (!IsValidFloor(request.Floor)) return false;
-        var normalizedDirection = request.Direction.Trim().ToLowerInvariant();
-        if (normalizedDirection is not ("up" or "down")) return false;
 
         var elevator = _scheduler.SelectElevator(_elevators, request);
         return elevator.AddStop(request.Floor, MinFloor, MaxFloor);

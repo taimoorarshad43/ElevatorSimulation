@@ -1,5 +1,6 @@
 ﻿using ElevatorSimulation.Application.Controllers;
 using ElevatorSimulation.Application.Services;
+using ElevatorSimulation.Domain.Enums;
 using ElevatorSimulation.Domain.Requests;
 using ElevatorSimulation.Domain.Routing;
 
@@ -37,7 +38,14 @@ while (true)
                 break;
             }
 
-            var hallRequest = new HallRequest(hallFloor, parts[2]);
+            if (!Enum.TryParse<Direction>(parts[2], ignoreCase: true, out var hallDirection)
+                || hallDirection == Direction.Idle)
+            {
+                Console.WriteLine("Usage: hall <floor> <up|down>");
+                break;
+            }
+
+            var hallRequest = new HallRequest(hallFloor, hallDirection);
             var hallOk = controller.HandleHallRequest(hallRequest);
             Console.WriteLine(hallOk ? "Hall call accepted." : "Hall call rejected.");
             break;
