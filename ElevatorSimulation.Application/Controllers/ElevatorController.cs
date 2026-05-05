@@ -1,4 +1,5 @@
 using ElevatorSimulation.Domain.Entities;
+using ElevatorSimulation.Domain.Interfaces;
 using ElevatorSimulation.Domain.Requests;
 using ElevatorSimulation.Application.Interfaces;
 
