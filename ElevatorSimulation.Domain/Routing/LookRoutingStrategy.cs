@@ -91,6 +91,8 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
         }
     }
 
+    // Picks the direction when we get stops
+    // If not idle, or no stops, do nothing
     private static void EstablishDirectionIfIdle(Elevator elevator)
     {
         if (elevator.Direction != Direction.Idle)
@@ -104,6 +106,7 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
             return;
         }
 
+        // Make list of stops above and below the current floor
         var above = stops.Where(s => s > elevator.CurrentFloor).ToList();
         var below = stops.Where(s => s < elevator.CurrentFloor).ToList();
 
