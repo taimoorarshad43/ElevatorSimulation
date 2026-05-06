@@ -5,21 +5,21 @@ This project is a **.NET 8** CLI elevator simulator. Defaults: **3 elevators** o
 ## Requirements covered
 
 - 3 elevators serving floors `0–9`
-- Hall calls (`up` / `down`) and in-car destination requests
+- Person-first trip requests (`startFloor -> destinationFloor`)
 - Discrete-time simulation via `step`
 - Multiple concurrent requests (stops queued per car)
 - Invalid floor requests return `false`
 - A request for the **current floor** is a no-op and returns `true`
-- Out of scope by design: capacity, doors, emergency stop, real-time threading
+- Out of scope by design: doors, emergency stop, real-time threading
 
 ## Solution layout
 
 | Path | Role |
 |------|------|
-| `ElevatorSimulation.Domain/` | Entities (`Elevator`), requests, enums, and **`IElevatorRoutingStrategy`** plus implementations (e.g. `LookRoutingStrategy`, `NearestStopRoutingStrategy`). |
-| `ElevatorSimulation.Application/` | **`ElevatorController`**, **`IElevatorScheduler`**, and `NearestElevatorScheduler` (which car picks up a hall call). |
+| `ElevatorSimulation.Domain/` | Entities (`Elevator`, `Person`), enums, and **`IElevatorRoutingStrategy`** plus implementations (e.g. `LookRoutingStrategy`, `NearestStopRoutingStrategy`). |
+| `ElevatorSimulation.Application/` | **`ElevatorController`**, **`IElevatorScheduler`**, and `NearestElevatorScheduler` (which car serves a person pickup). |
 | `ElevatorSimulation.Cli/` | Console entry point and command parsing. |
-| `ElevatorSimulation.Tests/` | Reserved for tests; **not implemented yet** (no test project in the solution). |
+| `ElevatorSimulation.Tests/` | xUnit test project covering controller flow, scheduler behavior, and routing behavior. |
 
 The solution file is [`ElevatorSimulation.sln`](./ElevatorSimulation.sln) and includes the three projects above.
 
@@ -33,15 +33,18 @@ dotnet build
 dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj
 ```
 
-There is no test project wired into the solution yet, so `dotnet test` at the solution root does not run automated tests.
+Run tests at the solution root with:
+
+```bash
+dotnet test
+```
 
 ## CLI commands
 
 Commands are **case-insensitive** on the first word.
 
-- `status` — print each elevator’s id, floor, direction, and pending stops.
-- `hall <floor> up|down` — register a hall call (`up` or `down`); the scheduler assigns an elevator.
-- `dest <elevatorId> <floor>` — add a destination stop for a specific elevator.
+- `status` — print each elevator status, fleet person counts, and aggregate timing counters.
+- `person <startFloor> <destinationFloor>` — create a new person trip request.
 - `step [count]` — advance the simulation by one step (default) or `count` steps.
 - `help` — show the command summary.
 - `quit` or `exit` — exit the program.
@@ -50,6 +53,7 @@ There is **no** `algorithm` command and **no** startup prompt: the CLI wires a f
 
 ## Architecture (current code)
 
-- **`ElevatorController`** ([`ElevatorSimulation.Application`](./ElevatorSimulation.Application)) holds the fleet, validates floors, forwards hall calls to the scheduler, and runs `Step()` on every elevator each tick.
-- **`IElevatorScheduler`** chooses which elevator serves a **`HallRequest`** (`NearestElevatorScheduler`: pick the car **closest** to the call floor by absolute distance; ties favor the **lowest** elevator id).
+- **`ElevatorController`** ([`ElevatorSimulation.Application`](./ElevatorSimulation.Application)) is the person-first API entrypoint. It tracks waiting queues, assignment, and aggregate step counters while running `Step()` on every elevator each tick.
+- **`Person`** (`ElevatorSimulation.Domain`) tracks rider state (`InHall`, `InCar`, `Arrived`) and owns per-person timing (`WaitSteps`, `RideSteps`).
+- **`IElevatorScheduler`** chooses which elevator serves a pickup request (`NearestElevatorScheduler`: pick the car **closest** to the call floor by absolute distance; ties favor the **lowest** elevator id).
 - **`IElevatorRoutingStrategy`** implements how a single car moves each tick (`LookRoutingStrategy` is used by the CLI). Another implementation, `NearestStopRoutingStrategy`, lives in the Domain project but is **not** selected by default in the CLI.
