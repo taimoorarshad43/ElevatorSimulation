@@ -1,7 +1,6 @@
 using ElevatorSimulation.Application.Services;
 using ElevatorSimulation.Domain.Entities;
 using ElevatorSimulation.Domain.Enums;
-using ElevatorSimulation.Domain.Requests;
 using ElevatorSimulation.Domain.Routing;
 
 namespace ElevatorSimulation.Tests;
@@ -20,7 +19,7 @@ public class NearestElevatorSchedulerTests
             new(2, 9, routing)
         };
 
-        var selected = scheduler.SelectElevator(elevators, new HallRequest(6, Direction.Up));
+        var selected = scheduler.SelectElevator(elevators, requestFloor: 6, requestedDirection: Direction.Up);
 
         Assert.Equal(1, selected.Id);
     }
@@ -36,7 +35,7 @@ public class NearestElevatorSchedulerTests
             new(1, 6, routing)
         };
 
-        var selected = scheduler.SelectElevator(elevators, new HallRequest(5, Direction.Down));
+        var selected = scheduler.SelectElevator(elevators, requestFloor: 5, requestedDirection: Direction.Down);
 
         Assert.Equal(0, selected.Id);
     }

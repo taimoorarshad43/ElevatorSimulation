@@ -1,60 +1,12 @@
 using ElevatorSimulation.Application.Controllers;
 using ElevatorSimulation.Application.Services;
-using ElevatorSimulation.Domain.Enums;
-using ElevatorSimulation.Domain.Requests;
+using ElevatorSimulation.Domain.Entities;
 using ElevatorSimulation.Domain.Routing;
 
 namespace ElevatorSimulation.Tests;
 
 public class ElevatorControllerTests
 {
-    [Fact]
-    public void HandleHallRequest_ReturnsFalse_ForInvalidFloor()
-    {
-        var controller = CreateController();
-
-        var accepted = controller.HandleHallRequest(new HallRequest(99, Direction.Up));
-
-        Assert.False(accepted);
-    }
-
-    [Fact]
-    public void HandleCarRequest_ReturnsFalse_ForUnknownElevator()
-    {
-        var controller = CreateController();
-
-        var accepted = controller.HandleCarRequest(new CarRequest(99, 2));
-
-        Assert.False(accepted);
-    }
-
-    [Fact]
-    public void HandleCarRequest_AddsStop_ForTargetElevator()
-    {
-        var controller = CreateController();
-
-        var accepted = controller.HandleCarRequest(new CarRequest(1, 2));
-        var statusLines = controller.GetStatusLines();
-
-        Assert.True(accepted);
-        Assert.Contains(statusLines, line => line.Contains("Elevator 1:") && line.Contains("stops=[2]"));
-    }
-
-    [Fact]
-    public void Step_MovesElevatorTowardStop_AndClearsStopAtDestination()
-    {
-        var controller = CreateController();
-        controller.HandleCarRequest(new CarRequest(1, 2));
-
-        controller.Step();
-        controller.Step();
-
-        var statusLines = controller.GetStatusLines();
-
-        Assert.Contains(statusLines, line => line.Contains("Elevator 1: floor=2"));
-        Assert.Contains(statusLines, line => line.Contains("Elevator 1:") && line.Contains("stops=[-]"));
-    }
-
     [Fact]
     public void HandlePersonRequest_EventuallyMovesPersonToArrived()
     {
@@ -74,6 +26,9 @@ public class ElevatorControllerTests
 
         Assert.Equal(0, controller.RidingPeopleCount);
         Assert.Equal(1, controller.ArrivedPeopleCount);
+        Assert.Equal(3, controller.TotalControllerSteps);
+        Assert.Equal(1, controller.TotalWaitStepIncrements);
+        Assert.Equal(2, controller.TotalRideStepIncrements);
     }
 
     [Fact]
@@ -123,6 +78,24 @@ public class ElevatorControllerTests
         Assert.False(controller.HandlePersonRequest(3, 3));
     }
 
-    private static ElevatorController CreateController(int elevatorCount = 3, int elevatorCapacity = 8)
+    [Fact]
+    public void Step_IncrementsPersonWaitAndRideSteps()
+    {
+        var controller = CreateController(elevatorCount: 1, elevatorCapacity: 1);
+
+        Assert.True(controller.HandlePersonRequest(2, 4));
+
+        controller.Step(); // person waits at floor 2 while elevator moves 0->1
+        Assert.Equal(1, controller.TotalWaitStepIncrements);
+        Assert.Equal(0, controller.TotalRideStepIncrements);
+
+        controller.Step(); // elevator reaches floor 2 and boards person
+        controller.Step(); // person rides toward floor 4
+
+        Assert.Equal(2, controller.TotalWaitStepIncrements);
+        Assert.Equal(1, controller.TotalRideStepIncrements);
+    }
+
+    private static ElevatorController CreateController(int elevatorCount = 3, int elevatorCapacity = Elevator.DefaultCapacity)
         => new(new NearestElevatorScheduler(), new NearestStopRoutingStrategy(), elevatorCount, elevatorCapacity);
 }

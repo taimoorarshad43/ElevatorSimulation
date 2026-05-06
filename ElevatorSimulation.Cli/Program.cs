@@ -1,10 +1,11 @@
 ﻿using ElevatorSimulation.Application.Controllers;
+using ElevatorSimulation.Application.Models;
 using ElevatorSimulation.Application.Services;
-using ElevatorSimulation.Domain.Enums;
-using ElevatorSimulation.Domain.Requests;
+using ElevatorSimulation.Domain.Entities;
 using ElevatorSimulation.Domain.Routing;
+using ElevatorSimulation.Domain.Enums;
 
-var elevatorCapacity = 8;
+var elevatorCapacity = Elevator.DefaultCapacity;
 if (args.Length > 1 || (args.Length == 1 && !int.TryParse(args[0], out _)))
 {
     Console.WriteLine("Usage: dotnet run -- [elevatorCapacity]");
@@ -33,7 +34,8 @@ catch (ArgumentOutOfRangeException ex)
 }
 
 Console.WriteLine("Simple Elevator CLI");
-Console.WriteLine("Commands: status | person <startFloor> <destinationFloor> | hall <floor> <up|down> | dest <elevatorId> <floor> | step [count] | help | quit");
+Console.WriteLine("Commands: status | json | person <startFloor> <destinationFloor> | step [count] | help | quit");
+RenderSystem(controller.GetSystemState());
 
 // Main loop, will continue running
 while (true)
@@ -51,10 +53,13 @@ while (true)
     switch (command)
     {
         case "status":
-            foreach (var line in controller.GetStatusLines())
-            {
-                Console.WriteLine(line);
-            }
+            RenderSystem(controller.GetSystemState());
+            break;
+
+        case "json":
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(
+                controller.GetSystemState(),
+                new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
             break;
 
         case "person":
@@ -68,39 +73,6 @@ while (true)
 
             var personOk = controller.HandlePersonRequest(startFloor, destinationFloor);
             Console.WriteLine(personOk ? "Person trip accepted." : "Person trip rejected.");
-            break;
-
-        case "hall":
-            if (parts.Length != 3 || !int.TryParse(parts[1], out var hallFloor))
-            {
-                Console.WriteLine("Usage: hall <floor> <up|down>");
-                break;
-            }
-
-            if (!Enum.TryParse<Direction>(parts[2], ignoreCase: true, out var hallDirection)
-                || hallDirection == Direction.Idle)
-            {
-                Console.WriteLine("Usage: hall <floor> <up|down>");
-                break;
-            }
-
-            var hallRequest = new HallRequest(hallFloor, hallDirection);
-            var hallOk = controller.HandleHallRequest(hallRequest);
-            Console.WriteLine(hallOk ? "Hall call accepted." : "Hall call rejected.");
-            break;
-
-        case "dest":
-            if (parts.Length != 3
-                || !int.TryParse(parts[1], out var elevatorId)
-                || !int.TryParse(parts[2], out var destinationFloor))
-            {
-                Console.WriteLine("Usage: dest <elevatorId> <floor>");
-                break;
-            }
-
-            var carRequest = new CarRequest(elevatorId, destinationFloor);
-            var destOk = controller.HandleCarRequest(carRequest);
-            Console.WriteLine(destOk ? "Destination accepted." : "Destination rejected.");
             break;
 
         case "step":
@@ -120,13 +92,12 @@ while (true)
             for (var i = 0; i < steps; i++)
             {
                 controller.Step();
+                RenderSystem(controller.GetSystemState());
             }
-
-            Console.WriteLine($"Advanced {steps} step(s).");
             break;
 
         case "help":
-            Console.WriteLine("Commands: status | person <startFloor> <destinationFloor> | hall <floor> <up|down> | dest <elevatorId> <floor> | step [count] | help | quit");
+            Console.WriteLine("Commands: status | json | person <startFloor> <destinationFloor> | step [count] | help | quit");
             break;
 
         case "quit":
@@ -137,4 +108,52 @@ while (true)
             Console.WriteLine("Unknown command. Type 'help' to see available commands.");
             break;
     }
+}
+
+static void RenderSystem(SystemStateSnapshot state)
+{
+    Console.WriteLine();
+    Console.WriteLine(
+        $"Steps={state.ControllerSteps} | waiting={state.WaitingPeopleCount} riding={state.RidingPeopleCount} arrived={state.ArrivedPeopleCount} | waitSteps={state.TotalWaitStepIncrements} rideSteps={state.TotalRideStepIncrements}");
+
+    var elevatorsByFloor = state.Elevators
+        .GroupBy(elevator => elevator.CurrentFloor)
+        .ToDictionary(group => group.Key, group => group.OrderBy(elevator => elevator.ElevatorId).ToList());
+
+    foreach (var floor in state.Floors.OrderByDescending(floor => floor.Floor))
+    {
+        var elevatorCells = elevatorsByFloor.TryGetValue(floor.Floor, out var floorElevators)
+            ? string.Join(" ", floorElevators.Select(FormatElevatorCell))
+            : "-";
+
+        var waiting = floor.WaitingPeople.Count == 0
+            ? "-"
+            : string.Join(", ", floor.WaitingPeople.Select(person => $"P{person.PersonId}->{person.DestinationFloor}"));
+
+        Console.WriteLine($"F{floor.Floor,3} | elevators: {elevatorCells,-35} | waiting: {waiting}");
+    }
+
+    Console.WriteLine(new string('-', 92));
+    foreach (var elevator in state.Elevators.OrderBy(elevator => elevator.ElevatorId))
+    {
+        var occupants = elevator.Occupants.Count == 0
+            ? "-"
+            : string.Join(", ", elevator.Occupants.Select(person =>
+                $"P{person.PersonId}({person.StartFloor}->{person.DestinationFloor},w{person.WaitSteps},r{person.RideSteps})"));
+        var stops = elevator.Stops.Count == 0 ? "-" : string.Join(", ", elevator.Stops);
+        Console.WriteLine(
+            $"E{elevator.ElevatorId} @F{elevator.CurrentFloor} dir={elevator.Direction} load={elevator.OccupancyCount}/{elevator.Capacity} stops=[{stops}] riders: {occupants}");
+    }
+    Console.WriteLine();
+}
+
+static string FormatElevatorCell(ElevatorStateSnapshot elevator)
+{
+    var direction = elevator.Direction switch
+    {
+        Direction.Up => "^",
+        Direction.Down => "v",
+        _ => "="
+    };
+    return $"[E{elevator.ElevatorId}{direction} {elevator.OccupancyCount}/{elevator.Capacity}]";
 }
