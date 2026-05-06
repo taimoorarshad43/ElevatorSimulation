@@ -1,11 +1,13 @@
 ﻿using ElevatorSimulation.Application.Controllers;
 using ElevatorSimulation.Application.Models;
 using ElevatorSimulation.Application.Services;
+using ElevatorSimulation.Domain.Energy;
 using ElevatorSimulation.Domain.Entities;
 using ElevatorSimulation.Domain.Routing;
 using ElevatorSimulation.Domain.Enums;
+using System.Globalization;
 
-const string usage = "Usage: dotnet run -- [elevatorCount] [elevatorCapacity] [minFloor maxFloor]";
+const string usage = "Usage: dotnet run -- [elevatorCount] [elevatorCapacity] [minFloor maxFloor] [baseMoveEnergy energyPerAdditionalCapacityUnit]";
 if (!TryParseStartupOptions(args, out var options))
 {
     Console.WriteLine(usage);
@@ -19,6 +21,7 @@ try
     controller = new ElevatorController(
         new NearestElevatorScheduler(),
         new LookRoutingStrategy(),
+        energyModel: new LinearEnergyModel(options.BaseMoveEnergy, options.EnergyPerAdditionalCapacityUnit),
         elevatorCount: options.ElevatorCount,
         elevatorCapacity: options.ElevatorCapacity,
         minFloor: options.MinFloor,
@@ -111,7 +114,7 @@ static void RenderSystem(SystemStateSnapshot state)
 {
     Console.WriteLine();
     Console.WriteLine(
-        $"Steps={state.ControllerSteps} | waiting={state.WaitingPeopleCount} riding={state.RidingPeopleCount} arrived={state.ArrivedPeopleCount} | waitSteps={state.TotalWaitStepIncrements} rideSteps={state.TotalRideStepIncrements}");
+        $"Steps={state.ControllerSteps} | waiting={state.WaitingPeopleCount} riding={state.RidingPeopleCount} arrived={state.ArrivedPeopleCount} | waitSteps={state.TotalWaitStepIncrements} rideSteps={state.TotalRideStepIncrements} energy={state.TotalEnergyConsumed:F2}");
 
     var elevatorsByFloor = state.Elevators
         .GroupBy(elevator => elevator.CurrentFloor)
@@ -139,7 +142,7 @@ static void RenderSystem(SystemStateSnapshot state)
                 $"P{person.PersonId}({person.StartFloor}->{person.DestinationFloor},w{person.WaitSteps},r{person.RideSteps})"));
         var stops = elevator.Stops.Count == 0 ? "-" : string.Join(", ", elevator.Stops);
         Console.WriteLine(
-            $"E{elevator.ElevatorId} @F{elevator.CurrentFloor} dir={elevator.Direction} state={elevator.State} load={elevator.OccupancyCount}/{elevator.Capacity} stops=[{stops}] riders: {occupants}");
+            $"E{elevator.ElevatorId} @F{elevator.CurrentFloor} dir={elevator.Direction} state={elevator.State} load={elevator.OccupancyCount}/{elevator.Capacity} energy={elevator.EnergyConsumed:F2} stops=[{stops}] riders: {occupants}");
     }
     Console.WriteLine();
 }
@@ -167,8 +170,17 @@ static bool TryParseStartupOptions(string[] args, out StartupOptions options)
     var elevatorCapacity = Elevator.DefaultCapacity;
     var minFloor = ElevatorController.DefaultMinFloor;
     var maxFloor = ElevatorController.DefaultMaxFloor;
+    var baseMoveEnergy = LinearEnergyModel.DefaultBaseMoveEnergy;
+    var energyPerAdditionalCapacityUnit = LinearEnergyModel.DefaultEnergyPerAdditionalCapacityUnit;
+    options = new StartupOptions(
+        ElevatorCount: elevatorCount,
+        ElevatorCapacity: elevatorCapacity,
+        MinFloor: minFloor,
+        MaxFloor: maxFloor,
+        BaseMoveEnergy: baseMoveEnergy,
+        EnergyPerAdditionalCapacityUnit: energyPerAdditionalCapacityUnit);
 
-    if (args.Length is 3 or > 4)
+    if (args.Length is 3 or 5 or > 6)
     {
         return false;
     }
@@ -183,9 +195,16 @@ static bool TryParseStartupOptions(string[] args, out StartupOptions options)
         return false;
     }
 
-    if (args.Length == 4
+    if (args.Length >= 4
         && (!int.TryParse(args[2], out minFloor)
             || !int.TryParse(args[3], out maxFloor)))
+    {
+        return false;
+    }
+
+    if (args.Length == 6
+        && (!decimal.TryParse(args[4], NumberStyles.Float, CultureInfo.InvariantCulture, out baseMoveEnergy)
+            || !decimal.TryParse(args[5], NumberStyles.Float, CultureInfo.InvariantCulture, out energyPerAdditionalCapacityUnit)))
     {
         return false;
     }
@@ -194,7 +213,9 @@ static bool TryParseStartupOptions(string[] args, out StartupOptions options)
         ElevatorCount: elevatorCount,
         ElevatorCapacity: elevatorCapacity,
         MinFloor: minFloor,
-        MaxFloor: maxFloor);
+        MaxFloor: maxFloor,
+        BaseMoveEnergy: baseMoveEnergy,
+        EnergyPerAdditionalCapacityUnit: energyPerAdditionalCapacityUnit);
 
     return true;
 }
@@ -203,4 +224,6 @@ internal readonly record struct StartupOptions(
     int ElevatorCount,
     int ElevatorCapacity,
     int MinFloor,
-    int MaxFloor);
+    int MaxFloor,
+    decimal BaseMoveEnergy,
+    decimal EnergyPerAdditionalCapacityUnit);

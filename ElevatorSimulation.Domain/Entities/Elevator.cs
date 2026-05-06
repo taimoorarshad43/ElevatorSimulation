@@ -1,5 +1,6 @@
 using ElevatorSimulation.Domain.Interfaces;
 using ElevatorSimulation.Domain.Enums;
+using ElevatorSimulation.Domain.Energy;
 
 namespace ElevatorSimulation.Domain.Entities;
 
@@ -7,6 +8,7 @@ public sealed class Elevator
 {
     private readonly SortedSet<int> _stops = [];
     private readonly IElevatorRoutingStrategy _routing;
+    private readonly IElevatorEnergyModel _energyModel;
     private readonly List<Person> _occupants = [];
     private bool _doorOpenPending;
     private bool _doorClosePending;
@@ -17,10 +19,26 @@ public sealed class Elevator
     // Constructor
     // Give the elevator an id, start floor, and routing strategy
     public Elevator(int id, int startFloor, int minFloor, int maxFloor, IElevatorRoutingStrategy routing, int capacity = DefaultCapacity)
+        : this(id, startFloor, minFloor, maxFloor, routing, new LinearEnergyModel(), capacity)
+    {
+    }
+
+    public Elevator(
+        int id,
+        int startFloor,
+        int minFloor,
+        int maxFloor,
+        IElevatorRoutingStrategy routing,
+        IElevatorEnergyModel energyModel,
+        int capacity = DefaultCapacity)
     {
         if (!IsValidCapacity(capacity))
         {
             throw new ArgumentOutOfRangeException(nameof(capacity), $"Capacity must be between 1 and {MaxCapacity}.");
+        }
+        if (energyModel is null)
+        {
+            throw new ArgumentNullException(nameof(energyModel));
         }
         if (minFloor >= maxFloor)
         {
@@ -38,6 +56,7 @@ public sealed class Elevator
         Direction = Direction.Idle;
         State = ElevatorState.Idle;
         _routing = routing;
+        _energyModel = energyModel;
         Capacity = capacity;
     }
 
@@ -54,6 +73,8 @@ public sealed class Elevator
     public ElevatorState State { get; private set; }
 
     public int Capacity { get; }
+
+    public decimal EnergyConsumed { get; private set; }
 
     public int OccupancyCount => _occupants.Count;
 
@@ -153,22 +174,32 @@ public sealed class Elevator
 
     internal void MoveOneFloorUp()
     {
+        var floorBeforeMove = CurrentFloor;
         if (CurrentFloor < MaxFloor)
         {
             CurrentFloor++;
         }
 
         Direction = Direction.Up;
+        if (CurrentFloor != floorBeforeMove)
+        {
+            ConsumeMoveEnergy();
+        }
     }
 
     internal void MoveOneFloorDown()
     {
+        var floorBeforeMove = CurrentFloor;
         if (CurrentFloor > MinFloor)
         {
             CurrentFloor--;
         }
 
         Direction = Direction.Down;
+        if (CurrentFloor != floorBeforeMove)
+        {
+            ConsumeMoveEnergy();
+        }
     }
 
     internal void RemoveStopAtCurrentFloorIfPresent()
@@ -186,4 +217,7 @@ public sealed class Elevator
 
         _doorOpenPending = true;
     }
+
+    private void ConsumeMoveEnergy()
+        => EnergyConsumed += _energyModel.GetMoveEnergyCost(Capacity);
 }

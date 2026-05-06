@@ -1,7 +1,9 @@
 using ElevatorSimulation.Application.Controllers;
 using ElevatorSimulation.Application.Services;
+using ElevatorSimulation.Domain.Energy;
 using ElevatorSimulation.Domain.Entities;
 using ElevatorSimulation.Domain.Enums;
+using ElevatorSimulation.Domain.Interfaces;
 using ElevatorSimulation.Domain.Routing;
 
 namespace ElevatorSimulation.Tests;
@@ -171,10 +173,53 @@ public class ElevatorControllerTests
         Assert.Equal(5, arrivedPerson.TotalSteps);
     }
 
+    [Fact]
+    public void Step_TracksEnergyConsumed_WhenElevatorMoves()
+    {
+        var energyModel = new LinearEnergyModel(baseMoveEnergy: 1m, energyPerAdditionalCapacityUnit: 0m);
+        var controller = CreateController(elevatorCount: 1, elevatorCapacity: 2, energyModel: energyModel);
+        Assert.True(controller.HandlePersonRequest(2, 4));
+
+        controller.Step();
+        controller.Step();
+
+        var state = controller.GetSystemState();
+        Assert.Equal(2m, state.TotalEnergyConsumed);
+        Assert.Equal(2m, state.Elevators.Single().EnergyConsumed);
+    }
+
+    [Fact]
+    public void HigherCapacity_ConsumesMoreEnergyPerMove()
+    {
+        var energyModel = new LinearEnergyModel(baseMoveEnergy: 1m, energyPerAdditionalCapacityUnit: 1.5m);
+        var lowCapacityController = CreateController(elevatorCount: 1, elevatorCapacity: 1, energyModel: energyModel);
+        var highCapacityController = CreateController(elevatorCount: 1, elevatorCapacity: 3, energyModel: energyModel);
+
+        Assert.True(lowCapacityController.HandlePersonRequest(2, 4));
+        Assert.True(highCapacityController.HandlePersonRequest(2, 4));
+
+        lowCapacityController.Step();
+        highCapacityController.Step();
+
+        var lowEnergy = lowCapacityController.GetSystemState().TotalEnergyConsumed;
+        var highEnergy = highCapacityController.GetSystemState().TotalEnergyConsumed;
+        Assert.Equal(1m, lowEnergy);
+        Assert.Equal(4m, highEnergy);
+        Assert.True(highEnergy > lowEnergy);
+    }
+
     private static ElevatorController CreateController(
         int elevatorCount = 3,
         int elevatorCapacity = Elevator.DefaultCapacity,
+        IElevatorEnergyModel? energyModel = null,
         int minFloor = ElevatorController.DefaultMinFloor,
         int maxFloor = ElevatorController.DefaultMaxFloor)
-        => new(new NearestElevatorScheduler(), new NearestStopRoutingStrategy(), elevatorCount, elevatorCapacity, minFloor, maxFloor);
+        => new(
+            new NearestElevatorScheduler(),
+            new NearestStopRoutingStrategy(),
+            energyModel: energyModel,
+            elevatorCount: elevatorCount,
+            elevatorCapacity: elevatorCapacity,
+            minFloor: minFloor,
+            maxFloor: maxFloor);
 }

@@ -1,4 +1,5 @@
 using ElevatorSimulation.Domain.Entities;
+using ElevatorSimulation.Domain.Energy;
 using ElevatorSimulation.Domain.Enums;
 using ElevatorSimulation.Domain.Interfaces;
 using ElevatorSimulation.Application.Interfaces;
@@ -26,6 +27,7 @@ public sealed class ElevatorController
     public ElevatorController(
         IElevatorScheduler scheduler,
         IElevatorRoutingStrategy routing,
+        IElevatorEnergyModel? energyModel = null,
         int elevatorCount = DefaultElevatorCount,
         int elevatorCapacity = Elevator.DefaultCapacity,
         int minFloor = DefaultMinFloor,
@@ -46,12 +48,13 @@ public sealed class ElevatorController
         }
 
         _scheduler = scheduler;
+        var energyModelToUse = energyModel ?? new LinearEnergyModel();
         _minFloor = minFloor;
         _maxFloor = maxFloor;
 
         for (var i = 0; i < elevatorCount; i++)
         {
-            _elevators.Add(new Elevator(i, _minFloor, _minFloor, _maxFloor, routing, elevatorCapacity));
+            _elevators.Add(new Elevator(i, _minFloor, _minFloor, _maxFloor, routing, energyModelToUse, elevatorCapacity));
         }
     }
 
@@ -115,6 +118,7 @@ public sealed class ElevatorController
                 CurrentFloor: elevator.CurrentFloor,
                 Direction: elevator.Direction,
                 State: elevator.State,
+                EnergyConsumed: elevator.EnergyConsumed,
                 OccupancyCount: elevator.OccupancyCount,
                 Capacity: elevator.Capacity,
                 Stops: elevator.Stops.Order().ToList(),
@@ -148,6 +152,7 @@ public sealed class ElevatorController
             MinFloor: _minFloor,
             MaxFloor: _maxFloor,
             ControllerSteps: TotalControllerSteps,
+            TotalEnergyConsumed: _elevators.Sum(elevator => elevator.EnergyConsumed),
             TotalWaitStepIncrements: TotalWaitStepIncrements,
             TotalRideStepIncrements: TotalRideStepIncrements,
             WaitingPeopleCount: WaitingPeopleCount,
