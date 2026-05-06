@@ -4,13 +4,31 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<SimulationHost>();
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy
+            .WithOrigins(
+                "http://localhost:5173",
+                "http://127.0.0.1:5173",
+                "http://localhost:4173",
+                "http://127.0.0.1:4173")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
+app.UseCors();
 
 app.MapGet("/api/simulation/state", (SimulationHost host) =>
     Results.Ok(host.GetState()));
+
+app.MapGet("/api/simulation/config", (SimulationHost host) =>
+    Results.Ok(host.GetConfiguration()));
 
 app.MapPost("/api/simulation/config", (ConfigureSimulationRequest request, SimulationHost host) =>
 {

@@ -14,6 +14,11 @@ class IElevatorScheduler {
   +SelectElevator(elevators, requestFloor, requestedDirection) Elevator
 }
 
+class IElevatorEnergyModel {
+  <<interface>>
+  +GetMoveEnergyCost(elevatorCapacity: int) decimal
+}
+
 class Elevator {
   +Id: int
   +CurrentFloor: int
@@ -22,6 +27,7 @@ class Elevator {
   +Direction: Direction
   +State: ElevatorState
   +Capacity: int
+  +EnergyConsumed: decimal
   +OccupancyCount: int
   +Stops
   +Step() void
@@ -58,6 +64,12 @@ class NearestElevatorScheduler {
   +SelectElevator(elevators, requestFloor, requestedDirection) Elevator
 }
 
+class LinearEnergyModel {
+  +DefaultBaseMoveEnergy: decimal
+  +DefaultEnergyPerAdditionalCapacityUnit: decimal
+  +GetMoveEnergyCost(elevatorCapacity: int) decimal
+}
+
 class ElevatorController {
   +HandlePersonRequest(startFloor: int, destinationFloor: int) bool
   +Step() void
@@ -72,6 +84,7 @@ class SystemStateSnapshot {
   +MinFloor: int
   +MaxFloor: int
   +ControllerSteps: int
+  +TotalEnergyConsumed: decimal
   +Elevators: IReadOnlyList~ElevatorStateSnapshot~
   +Floors: IReadOnlyList~FloorStateSnapshot~
   +People: IReadOnlyList~PersonSnapshot~
@@ -83,6 +96,7 @@ class ElevatorStateSnapshot {
   +CurrentFloor: int
   +Direction: Direction
   +State: ElevatorState
+  +EnergyConsumed: decimal
   +Occupants: IReadOnlyList~PersonSnapshot~
 }
 
@@ -126,13 +140,17 @@ class PersonState {
 IElevatorRoutingStrategy <|.. LookRoutingStrategy
 IElevatorRoutingStrategy <|.. NearestStopRoutingStrategy
 IElevatorScheduler <|.. NearestElevatorScheduler
+IElevatorEnergyModel <|.. LinearEnergyModel
 
 ElevatorController *-- "1..*" Elevator : manages
 ElevatorController o-- "0..*" Person : tracks
 ElevatorController --> IElevatorScheduler : uses
 ElevatorController --> IElevatorRoutingStrategy : configures
+ElevatorController ..> IElevatorEnergyModel : optional ctor dep
 
 Elevator --> IElevatorRoutingStrategy : delegates routing
+Elevator --> IElevatorEnergyModel : move energy cost
+Elevator ..> LinearEnergyModel : default model
 Elevator *-- "0..*" Person : occupants
 Elevator --> Direction
 Elevator --> ElevatorState
