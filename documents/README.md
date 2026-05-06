@@ -8,6 +8,7 @@ This project is a **.NET 8** CLI elevator simulator. Defaults: **3 elevators** o
 - Configurable floor range (default `0–9`)
 - Energy tracking per elevator and fleet total
 - Configurable linear move energy model (`baseMoveEnergy + (capacity - 1) * energyPerAdditionalCapacityUnit`)
+- Pluggable routing strategies (`Look`, `Scan`, `Sstf`)
 - Person-first trip requests (`startFloor -> destinationFloor`)
 - Discrete-time simulation via `step`
 - Multiple concurrent requests (stops queued per car)
@@ -26,21 +27,82 @@ This project is a **.NET 8** CLI elevator simulator. Defaults: **3 elevators** o
 
 The solution file is [`ElevatorSimulation.sln`](./ElevatorSimulation.sln) and includes the three projects above.
 
-## Build and run
+## Running instructions
 
-From the `elevator_simulation` directory:
+**Prerequisite:** [.NET 8 SDK](https://dotnet.microsoft.com/download) (`dotnet --version` should report 8.x).
+
+**From the repository root:** `elevator_simulation/` (where `ElevatorSimulation.sln` lives).
+
+1. Restore and build (optional; `dotnet run` restores as needed):
+
+   ```bash
+   dotnet restore
+   dotnet build
+   ```
+
+2. Start the CLI (recommended):
+
+   ```bash
+   dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj
+   ```
+
+   Or from the CLI project folder:
+
+   ```bash
+   cd ElevatorSimulation.Cli
+   dotnet run
+   ```
+
+3. On startup the app prints a **text layout** of every floor (elevators, waiting people) and a per-elevator summary. At the `>` prompt, try `person 0 5` then `step` a few times to see the view update after each tick.
+
+### CLI startup arguments (process / `dotnet run`)
+
+These are **positional** arguments passed to the executable. They configure the simulation **before** the interactive `>` loop.
+
+**Syntax:**
 
 ```bash
-dotnet restore
-dotnet build
-dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj
+dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- \
+  [elevatorCount] [elevatorCapacity] [minFloor maxFloor] [baseMoveEnergy energyPerAdditionalCapacityUnit]
 ```
 
-Optional startup args:
+If you `cd ElevatorSimulation.Cli`, use:
 
 ```bash
-dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- [elevatorCount] [elevatorCapacity] [minFloor maxFloor] [baseMoveEnergy energyPerAdditionalCapacityUnit]
+dotnet run -- [same arguments as above]
 ```
+
+**Rules:** you may pass **0, 1, 2, 4, or 6** numeric arguments only (not 3 or 5). Earlier arguments set values; later omitted arguments keep their defaults.
+
+| Position | Name | Meaning |
+|----------|------|--------|
+| 1 | `elevatorCount` | How many elevators are created. Default: **3**. Must be **> 0** and **≤** number of floors (`maxFloor - minFloor + 1`). |
+| 2 | `elevatorCapacity` | Max passengers per car. Default: **8** (see `Elevator.DefaultCapacity`). Must be **1–15** (`Elevator.MaxCapacity`). |
+| 3 | `minFloor` | Lowest floor index in the building (inclusive). Default: **0**. |
+| 4 | `maxFloor` | Highest floor index (inclusive). Default: **9**. Must be **greater than** `minFloor`. |
+| 5 | `baseMoveEnergy` | Base energy consumed per **move step** (one floor) for a **1‑capacity** elevator in the linear model. Default: **1** (`LinearEnergyModel.DefaultBaseMoveEnergy`). Use **`.`** as decimal separator or a locale `dotnet` understands. |
+| 6 | `energyPerAdditionalCapacityUnit` | Added to the per-step cost per **extra** capacity unit above 1: modeled as `baseMoveEnergy + (capacity - 1) * energyPerAdditionalCapacityUnit` per move step. Default: **1.5** (`LinearEnergyModel.DefaultEnergyPerAdditionalCapacityUnit`). |
+
+**Examples:**
+
+```bash
+dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- 5
+dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- 5 10
+dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- 5 10 0 99
+dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- 5 10 0 99 1.0 0.25
+```
+
+### Interactive CLI commands (after startup)
+
+At the `>` prompt, commands take their **own** arguments (not the same as startup):
+
+| Command | Arguments | Meaning |
+|---------|-----------|--------|
+| `person` | `<startFloor> <destinationFloor>` | Create a trip request. Floors must lie in `[minFloor, maxFloor]` from startup; start and destination must differ. |
+| `step` | `[count]` | Advance **count** simulation ticks (default **1**). The building view refreshes after **each** tick. |
+| `status` | _(none)_ | Redraw the text layout. |
+| `json` | _(none)_ | Print full snapshot as JSON. |
+| `help` / `quit` / `exit` | … | As listed below. |
 
 Run tests at the solution root with:
 
@@ -48,16 +110,9 @@ Run tests at the solution root with:
 dotnet test
 ```
 
-## CLI commands
+## CLI commands (details)
 
-Commands are **case-insensitive** on the first word.
-
-- `status` — print each elevator status, fleet person counts, aggregate timing counters, and energy totals.
-- `json` — print a full JSON snapshot, including global per-person timing (`people[*].waitSteps`, `rideSteps`, `totalSteps`).
-- `person <startFloor> <destinationFloor>` — create a new person trip request.
-- `step [count]` — advance the simulation by one step (default) or `count` steps.
-- `help` — show the command summary.
-- `quit` or `exit` — exit the program.
+Commands are **case-insensitive** on the first word. Argument summary is in the **Interactive CLI commands** table above; `help` reprints the inline summary, and `quit` / `exit` ends the program.
 
 There is **no** `algorithm` command and **no** startup prompt: the CLI wires a fixed **`LookRoutingStrategy`** and **`NearestElevatorScheduler`** in [`ElevatorSimulation.Cli/Program.cs`](./ElevatorSimulation.Cli/Program.cs).
 
@@ -66,4 +121,4 @@ There is **no** `algorithm` command and **no** startup prompt: the CLI wires a f
 - **`ElevatorController`** ([`ElevatorSimulation.Application`](./ElevatorSimulation.Application)) is the person-first API entrypoint. It tracks waiting queues, assignment, and aggregate step counters while running `Step()` on every elevator each tick.
 - **`Person`** (`ElevatorSimulation.Domain`) tracks rider state (`InHall`, `InCar`, `Arrived`) and owns per-person timing (`WaitSteps`, `RideSteps`).
 - **`IElevatorScheduler`** chooses which elevator serves a pickup request (`NearestElevatorScheduler`: pick the car **closest** to the call floor by absolute distance; ties favor the **lowest** elevator id).
-- **`IElevatorRoutingStrategy`** implements how a single car moves each tick (`LookRoutingStrategy` is used by the CLI). Another implementation, `NearestStopRoutingStrategy`, lives in the Domain project but is **not** selected by default in the CLI.
+- **`IElevatorRoutingStrategy`** implements how a single car moves each tick (`LookRoutingStrategy`, `ScanRoutingStrategy`, `SstfRoutingStrategy`). The CLI keeps `Look` as default; API config can mix strategies per elevator.

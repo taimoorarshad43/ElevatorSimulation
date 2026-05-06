@@ -1,8 +1,11 @@
 using ElevatorSimulation.Api.Contracts;
 using ElevatorSimulation.Api.Simulation;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<SimulationHost>();
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
 
@@ -15,7 +18,7 @@ app.MapPost("/api/simulation/config", (ConfigureSimulationRequest request, Simul
     {
         return Results.Ok(host.Configure(request.ToConfiguration()));
     }
-    catch (ArgumentOutOfRangeException ex)
+    catch (ArgumentException ex)
     {
         return Results.BadRequest(new { error = ex.Message });
     }

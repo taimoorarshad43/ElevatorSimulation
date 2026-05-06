@@ -77,14 +77,37 @@ public sealed class SimulationHost
     }
 
     private static ElevatorController BuildController(SimulationConfiguration configuration)
-        => new(
+    {
+        var energyModel = new LinearEnergyModel(
+            configuration.BaseMoveEnergy,
+            configuration.EnergyPerAdditionalCapacityUnit);
+
+        if (configuration.ElevatorStrategies is { Count: > 0 } strategies)
+        {
+            if (strategies.Count != configuration.ElevatorCount)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(configuration),
+                    "If provided, elevatorStrategies length must match elevatorCount.");
+            }
+
+            return new ElevatorController(
+                new NearestElevatorScheduler(),
+                elevatorId => RoutingStrategyFactory.Create(strategies[elevatorId]),
+                energyModel: energyModel,
+                elevatorCount: configuration.ElevatorCount,
+                elevatorCapacity: configuration.ElevatorCapacity,
+                minFloor: configuration.MinFloor,
+                maxFloor: configuration.MaxFloor);
+        }
+
+        return new ElevatorController(
             new NearestElevatorScheduler(),
             new LookRoutingStrategy(),
-            energyModel: new LinearEnergyModel(
-                configuration.BaseMoveEnergy,
-                configuration.EnergyPerAdditionalCapacityUnit),
+            energyModel: energyModel,
             elevatorCount: configuration.ElevatorCount,
             elevatorCapacity: configuration.ElevatorCapacity,
             minFloor: configuration.MinFloor,
             maxFloor: configuration.MaxFloor);
+    }
 }

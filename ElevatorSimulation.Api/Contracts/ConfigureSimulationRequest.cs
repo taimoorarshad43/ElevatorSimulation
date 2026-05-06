@@ -1,4 +1,5 @@
 using ElevatorSimulation.Api.Simulation;
+using ElevatorSimulation.Domain.Enums;
 
 namespace ElevatorSimulation.Api.Contracts;
 
@@ -8,7 +9,8 @@ public sealed record ConfigureSimulationRequest(
     int MinFloor,
     int MaxFloor,
     decimal BaseMoveEnergy,
-    decimal EnergyPerAdditionalCapacityUnit)
+    decimal EnergyPerAdditionalCapacityUnit,
+    IReadOnlyList<RoutingStrategyType>? ElevatorStrategies)
 {
     public SimulationConfiguration ToConfiguration()
         => new(
@@ -17,5 +19,6 @@ public sealed record ConfigureSimulationRequest(
             MinFloor,
             MaxFloor,
             BaseMoveEnergy,
-            EnergyPerAdditionalCapacityUnit);
+            EnergyPerAdditionalCapacityUnit,
+            ElevatorStrategies);
 }

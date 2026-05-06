@@ -22,8 +22,7 @@ public sealed class ElevatorController
     private readonly int _minFloor;
     private readonly int _maxFloor;
 
-    // Constructor initializes the scheduler and should take a variable number of elevators
-    // Takes a scheduler and a routing strategy
+    // Constructor initializes scheduler and applies one routing strategy to every elevator.
     public ElevatorController(
         IElevatorScheduler scheduler,
         IElevatorRoutingStrategy routing,
@@ -32,7 +31,30 @@ public sealed class ElevatorController
         int elevatorCapacity = Elevator.DefaultCapacity,
         int minFloor = DefaultMinFloor,
         int maxFloor = DefaultMaxFloor)
+        : this(
+            scheduler,
+            _ => routing ?? throw new ArgumentNullException(nameof(routing)),
+            energyModel,
+            elevatorCount,
+            elevatorCapacity,
+            minFloor,
+            maxFloor)
     {
+    }
+
+    // Constructor initializes scheduler with per-elevator routing strategy selection.
+    public ElevatorController(
+        IElevatorScheduler scheduler,
+        Func<int, IElevatorRoutingStrategy> routingSelector,
+        IElevatorEnergyModel? energyModel = null,
+        int elevatorCount = DefaultElevatorCount,
+        int elevatorCapacity = Elevator.DefaultCapacity,
+        int minFloor = DefaultMinFloor,
+        int maxFloor = DefaultMaxFloor)
+    {
+        ArgumentNullException.ThrowIfNull(scheduler);
+        ArgumentNullException.ThrowIfNull(routingSelector);
+
         if (elevatorCount <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(elevatorCount), "Elevator count must be greater than zero.");
@@ -54,6 +76,9 @@ public sealed class ElevatorController
 
         for (var i = 0; i < elevatorCount; i++)
         {
+            var routing = routingSelector(i)
+                ?? throw new ArgumentException("Routing selector returned null strategy.", nameof(routingSelector));
+
             _elevators.Add(new Elevator(i, _minFloor, _minFloor, _maxFloor, routing, energyModelToUse, elevatorCapacity));
         }
     }

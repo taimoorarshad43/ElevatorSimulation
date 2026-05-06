@@ -208,6 +208,29 @@ public class ElevatorControllerTests
         Assert.True(highEnergy > lowEnergy);
     }
 
+    [Fact]
+    public void Step_UsesRoutingSelectorPerElevator()
+    {
+        var strategyByElevator = new Dictionary<int, CountingRoutingStrategy>
+        {
+            [0] = new CountingRoutingStrategy(),
+            [1] = new CountingRoutingStrategy()
+        };
+
+        var controller = new ElevatorController(
+            new NearestElevatorScheduler(),
+            elevatorId => strategyByElevator[elevatorId],
+            elevatorCount: 2,
+            elevatorCapacity: 2,
+            minFloor: 0,
+            maxFloor: 4);
+
+        controller.Step();
+
+        Assert.Equal(1, strategyByElevator[0].StepCallCount);
+        Assert.Equal(1, strategyByElevator[1].StepCallCount);
+    }
+
     private static ElevatorController CreateController(
         int elevatorCount = 3,
         int elevatorCapacity = Elevator.DefaultCapacity,
@@ -222,4 +245,12 @@ public class ElevatorControllerTests
             elevatorCapacity: elevatorCapacity,
             minFloor: minFloor,
             maxFloor: maxFloor);
+
+    private sealed class CountingRoutingStrategy : IElevatorRoutingStrategy
+    {
+        public int StepCallCount { get; private set; }
+
+        public void Step(Elevator elevator)
+            => StepCallCount++;
+    }
 }
