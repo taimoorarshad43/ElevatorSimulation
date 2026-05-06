@@ -146,6 +146,31 @@ public class ElevatorControllerTests
         Assert.Equal(5, controller.GetSystemState().Elevators.Count);
     }
 
+    [Fact]
+    public void GetSystemState_IncludesGlobalPerPersonTimings()
+    {
+        var controller = CreateController(elevatorCount: 1, elevatorCapacity: 2);
+        Assert.True(controller.HandlePersonRequest(0, 2));
+
+        controller.Step();
+        var inFlightState = controller.GetSystemState();
+        var inFlightPerson = Assert.Single(inFlightState.People);
+        Assert.Equal(1, inFlightPerson.WaitSteps);
+        Assert.Equal(0, inFlightPerson.RideSteps);
+
+        controller.Step();
+        controller.Step();
+        controller.Step();
+        controller.Step();
+
+        var arrivedState = controller.GetSystemState();
+        var arrivedPerson = Assert.Single(arrivedState.People);
+        Assert.Equal(PersonState.Arrived, arrivedPerson.State);
+        Assert.Equal(1, arrivedPerson.WaitSteps);
+        Assert.Equal(4, arrivedPerson.RideSteps);
+        Assert.Equal(5, arrivedPerson.TotalSteps);
+    }
+
     private static ElevatorController CreateController(
         int elevatorCount = 3,
         int elevatorCapacity = Elevator.DefaultCapacity,

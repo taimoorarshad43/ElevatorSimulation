@@ -12,7 +12,8 @@ public sealed record SystemStateSnapshot(
     int RidingPeopleCount,
     int ArrivedPeopleCount,
     IReadOnlyList<ElevatorStateSnapshot> Elevators,
-    IReadOnlyList<FloorStateSnapshot> Floors);
+    IReadOnlyList<FloorStateSnapshot> Floors,
+    IReadOnlyList<PersonSnapshot> People);
 
 public sealed record ElevatorStateSnapshot(
     int ElevatorId,

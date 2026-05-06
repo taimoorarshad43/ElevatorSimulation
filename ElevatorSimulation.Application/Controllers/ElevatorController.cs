@@ -119,15 +119,7 @@ public sealed class ElevatorController
                 Capacity: elevator.Capacity,
                 Stops: elevator.Stops.Order().ToList(),
                 Occupants: elevator.Occupants
-                    .Select(person => new PersonSnapshot(
-                        PersonId: person.Id,
-                        StartFloor: person.StartFloor,
-                        DestinationFloor: person.DestinationFloor,
-                        State: person.State,
-                        WaitSteps: person.WaitSteps,
-                        RideSteps: person.RideSteps,
-                        TotalSteps: person.TotalSteps,
-                        AssignedElevatorId: person.AssignedElevatorId))
+                    .Select(ToPersonSnapshot)
                     .OrderBy(person => person.PersonId)
                     .ToList()))
             .OrderBy(elevator => elevator.ElevatorId)
@@ -138,21 +130,18 @@ public sealed class ElevatorController
             .Select(floor =>
             {
                 var waitingPeople = _waitingPeopleByFloor.TryGetValue(floor, out var queue)
-                    ? queue.Select(person => new PersonSnapshot(
-                            PersonId: person.Id,
-                            StartFloor: person.StartFloor,
-                            DestinationFloor: person.DestinationFloor,
-                            State: person.State,
-                            WaitSteps: person.WaitSteps,
-                            RideSteps: person.RideSteps,
-                            TotalSteps: person.TotalSteps,
-                            AssignedElevatorId: person.AssignedElevatorId))
+                    ? queue.Select(ToPersonSnapshot)
                         .OrderBy(person => person.PersonId)
                         .ToList()
                     : [];
                 return new FloorStateSnapshot(floor, waitingPeople);
             })
             .OrderByDescending(floor => floor.Floor)
+            .ToList();
+
+        var peopleSnapshots = _people.Values
+            .Select(ToPersonSnapshot)
+            .OrderBy(person => person.PersonId)
             .ToList();
 
         return new SystemStateSnapshot(
@@ -165,7 +154,8 @@ public sealed class ElevatorController
             RidingPeopleCount: RidingPeopleCount,
             ArrivedPeopleCount: ArrivedPeopleCount,
             Elevators: elevatorSnapshots,
-            Floors: floorSnapshots);
+            Floors: floorSnapshots,
+            People: peopleSnapshots);
     }
 
     // Helper function to check if the floor is valid
@@ -259,4 +249,15 @@ public sealed class ElevatorController
             }
         }
     }
+
+    private static PersonSnapshot ToPersonSnapshot(Person person)
+        => new(
+            PersonId: person.Id,
+            StartFloor: person.StartFloor,
+            DestinationFloor: person.DestinationFloor,
+            State: person.State,
+            WaitSteps: person.WaitSteps,
+            RideSteps: person.RideSteps,
+            TotalSteps: person.TotalSteps,
+            AssignedElevatorId: person.AssignedElevatorId);
 }
