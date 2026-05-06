@@ -51,6 +51,7 @@ dotnet test
 Commands are **case-insensitive** on the first word.
 
 - `status` — print each elevator status, fleet person counts, and aggregate timing counters.
+- `json` — print a full JSON snapshot, including global per-person timing (`people[*].waitSteps`, `rideSteps`, `totalSteps`).
 - `person <startFloor> <destinationFloor>` — create a new person trip request.
 - `step [count]` — advance the simulation by one step (default) or `count` steps.
 - `help` — show the command summary.
