@@ -8,7 +8,7 @@ namespace ElevatorSimulation.Domain.Routing;
 // then reverse (does not ride to blank roof/ground like classic SCAN).
 public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
 {
-    public void Step(Elevator elevator, int minFloor, int maxFloor)
+    public void Step(Elevator elevator)
     {
         // If there are no stops, set the direction to idle, nothing else to do
         if (elevator.Stops.Count == 0)
@@ -32,7 +32,7 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
                 var target = above.Min();
                 if (elevator.CurrentFloor < target)
                 {
-                    elevator.MoveOneFloorUp(maxFloor);
+                    elevator.MoveOneFloorUp();
                 }
             }
             else
@@ -44,7 +44,7 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
                     var target = below.Max();
                     if (elevator.CurrentFloor > target)
                     {
-                        elevator.MoveOneFloorDown(minFloor);
+                        elevator.MoveOneFloorDown();
                     }
                 }
                 else
@@ -61,7 +61,7 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
                 var target = below.Max();
                 if (elevator.CurrentFloor > target)
                 {
-                    elevator.MoveOneFloorDown(minFloor);
+                    elevator.MoveOneFloorDown();
                 }
             }
             else
@@ -73,7 +73,7 @@ public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
                     var target = above.Min();
                     if (elevator.CurrentFloor < target)
                     {
-                        elevator.MoveOneFloorUp(maxFloor);
+                        elevator.MoveOneFloorUp();
                     }
                 }
                 else

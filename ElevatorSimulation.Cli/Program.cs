@@ -6,15 +6,28 @@ using ElevatorSimulation.Domain.Routing;
 using ElevatorSimulation.Domain.Enums;
 
 var elevatorCapacity = Elevator.DefaultCapacity;
-if (args.Length > 1 || (args.Length == 1 && !int.TryParse(args[0], out _)))
+var minFloor = ElevatorController.DefaultMinFloor;
+var maxFloor = ElevatorController.DefaultMaxFloor;
+
+if (args.Length is 2 or > 3)
 {
-    Console.WriteLine("Usage: dotnet run -- [elevatorCapacity]");
+    Console.WriteLine("Usage: dotnet run -- [elevatorCapacity] [minFloor maxFloor]");
     return;
 }
 
-if (args.Length == 1 && int.TryParse(args[0], out var parsedCapacity))
+if (args.Length >= 1 && !int.TryParse(args[0], out elevatorCapacity))
 {
-    elevatorCapacity = parsedCapacity;
+    Console.WriteLine("Usage: dotnet run -- [elevatorCapacity] [minFloor maxFloor]");
+    return;
+}
+
+if (args.Length == 3)
+{
+    if (!int.TryParse(args[1], out minFloor) || !int.TryParse(args[2], out maxFloor))
+    {
+        Console.WriteLine("Usage: dotnet run -- [elevatorCapacity] [minFloor maxFloor]");
+        return;
+    }
 }
 
 // Default routing strategy is LOOK - will add SCAN, FCFS, etc. later
@@ -25,7 +38,9 @@ try
         new NearestElevatorScheduler(),
         new LookRoutingStrategy(),
         elevatorCount: 3,
-        elevatorCapacity: elevatorCapacity);
+        elevatorCapacity: elevatorCapacity,
+        minFloor: minFloor,
+        maxFloor: maxFloor);
 }
 catch (ArgumentOutOfRangeException ex)
 {

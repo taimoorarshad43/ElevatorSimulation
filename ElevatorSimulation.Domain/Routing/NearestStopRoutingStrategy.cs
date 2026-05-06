@@ -7,7 +7,7 @@ namespace ElevatorSimulation.Domain.Routing;
 // Each step moves one floor toward the geometrically nearest pending stop (SSTF-like).
 public sealed class NearestStopRoutingStrategy : IElevatorRoutingStrategy
 {
-    public void Step(Elevator elevator, int minFloor, int maxFloor)
+    public void Step(Elevator elevator)
     {
         if (elevator.Stops.Count == 0)
         {
@@ -25,11 +25,11 @@ public sealed class NearestStopRoutingStrategy : IElevatorRoutingStrategy
 
         if (next > elevator.CurrentFloor)
         {
-            elevator.MoveOneFloorUp(maxFloor);
+            elevator.MoveOneFloorUp();
         }
         else
         {
-            elevator.MoveOneFloorDown(minFloor);
+            elevator.MoveOneFloorDown();
         }
 
         elevator.RemoveStopAtCurrentFloorIfPresent();

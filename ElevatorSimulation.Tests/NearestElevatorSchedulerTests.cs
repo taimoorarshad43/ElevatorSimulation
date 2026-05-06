@@ -14,9 +14,9 @@ public class NearestElevatorSchedulerTests
         var scheduler = new NearestElevatorScheduler();
         var elevators = new List<Elevator>
         {
-            new(0, 0, routing),
-            new(1, 5, routing),
-            new(2, 9, routing)
+            new(0, 0, 0, 9, routing),
+            new(1, 5, 0, 9, routing),
+            new(2, 9, 0, 9, routing)
         };
 
         var selected = scheduler.SelectElevator(elevators, requestFloor: 6, requestedDirection: Direction.Up);
@@ -31,8 +31,8 @@ public class NearestElevatorSchedulerTests
         var scheduler = new NearestElevatorScheduler();
         var elevators = new List<Elevator>
         {
-            new(0, 4, routing),
-            new(1, 6, routing)
+            new(0, 4, 0, 9, routing),
+            new(1, 6, 0, 9, routing)
         };
 
         var selected = scheduler.SelectElevator(elevators, requestFloor: 5, requestedDirection: Direction.Down);

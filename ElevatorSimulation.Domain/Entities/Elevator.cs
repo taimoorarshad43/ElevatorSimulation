@@ -16,15 +16,25 @@ public sealed class Elevator
 
     // Constructor
     // Give the elevator an id, start floor, and routing strategy
-    public Elevator(int id, int startFloor, IElevatorRoutingStrategy routing, int capacity = DefaultCapacity)
+    public Elevator(int id, int startFloor, int minFloor, int maxFloor, IElevatorRoutingStrategy routing, int capacity = DefaultCapacity)
     {
         if (!IsValidCapacity(capacity))
         {
             throw new ArgumentOutOfRangeException(nameof(capacity), $"Capacity must be between 1 and {MaxCapacity}.");
         }
+        if (minFloor >= maxFloor)
+        {
+            throw new ArgumentOutOfRangeException(nameof(minFloor), "Minimum floor must be less than maximum floor.");
+        }
+        if (startFloor < minFloor || startFloor > maxFloor)
+        {
+            throw new ArgumentOutOfRangeException(nameof(startFloor), "Start floor must be within the configured floor range.");
+        }
 
         Id = id;
         CurrentFloor = startFloor;
+        MinFloor = minFloor;
+        MaxFloor = maxFloor;
         Direction = Direction.Idle;
         State = ElevatorState.Idle;
         _routing = routing;
@@ -34,6 +44,10 @@ public sealed class Elevator
     public int Id { get; }
 
     public int CurrentFloor { get; private set; }
+
+    public int MinFloor { get; }
+
+    public int MaxFloor { get; }
 
     public Direction Direction { get; private set; }
 
@@ -50,7 +64,7 @@ public sealed class Elevator
     public IReadOnlyCollection<int> Stops => _stops;
 
     // Step advances one state action at a time so door operations are explicit.
-    public void Step(int minFloor, int maxFloor)
+    public void Step()
     {
         if (_doorOpenPending)
         {
@@ -72,7 +86,7 @@ public sealed class Elevator
         var floorBeforeStep = CurrentFloor;
         var stopsBeforeStep = _stops.ToHashSet();
 
-        _routing.Step(this, minFloor, maxFloor);
+        _routing.Step(this);
 
         State = floorBeforeStep == CurrentFloor
             ? ElevatorState.Idle
@@ -84,10 +98,10 @@ public sealed class Elevator
         }
     }
 
-    public bool AddStop(int floor, int minFloor, int maxFloor)
+    public bool AddStop(int floor)
     {
         // Safety check
-        if (floor < minFloor || floor > maxFloor)
+        if (floor < MinFloor || floor > MaxFloor)
         {
             return false;
         }
@@ -137,9 +151,9 @@ public sealed class Elevator
     internal void SetDirectionForRouting(Direction direction)
         => Direction = direction;
 
-    internal void MoveOneFloorUp(int maxFloor)
+    internal void MoveOneFloorUp()
     {
-        if (CurrentFloor < maxFloor)
+        if (CurrentFloor < MaxFloor)
         {
             CurrentFloor++;
         }
@@ -147,9 +161,9 @@ public sealed class Elevator
         Direction = Direction.Up;
     }
 
-    internal void MoveOneFloorDown(int minFloor)
+    internal void MoveOneFloorDown()
     {
-        if (CurrentFloor > minFloor)
+        if (CurrentFloor > MinFloor)
         {
             CurrentFloor--;
         }

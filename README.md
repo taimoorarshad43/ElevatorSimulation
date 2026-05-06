@@ -1,10 +1,10 @@
 # Elevator Simulation (CLI, layered + strategy)
 
-This project is a **.NET 8** CLI elevator simulator. Defaults: **3 elevators** on floors **0–9** (inclusive). Time advances only when you run `step`; each step updates every elevator in lockstep.
+This project is a **.NET 8** CLI elevator simulator. Defaults: **3 elevators** on floors **0–9** (inclusive), and supports a configurable floor range at startup. Time advances only when you run `step`; each step updates every elevator in lockstep.
 
 ## Requirements covered
 
-- 3 elevators serving floors `0–9`
+- 3 elevators serving a configurable floor range (default `0–9`)
 - Person-first trip requests (`startFloor -> destinationFloor`)
 - Discrete-time simulation via `step`
 - Multiple concurrent requests (stops queued per car)
@@ -31,6 +31,12 @@ From the `elevator_simulation` directory:
 dotnet restore
 dotnet build
 dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj
+```
+
+Optional startup args:
+
+```bash
+dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- [elevatorCapacity] [minFloor maxFloor]
 ```
 
 Run tests at the solution root with:

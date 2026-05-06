@@ -8,6 +8,9 @@ namespace ElevatorSimulation.Application.Controllers;
 
 public sealed class ElevatorController
 {
+    public const int DefaultMinFloor = 0;
+    public const int DefaultMaxFloor = 9;
+
     // Makes elevators list and a scheduler
     private readonly List<Elevator> _elevators = [];
     private readonly Dictionary<int, Queue<Person>> _waitingPeopleByFloor = [];
@@ -24,8 +27,8 @@ public sealed class ElevatorController
         IElevatorRoutingStrategy routing,
         int elevatorCount = 3,
         int elevatorCapacity = Elevator.DefaultCapacity,
-        int minFloor = 0,
-        int maxFloor = 9)
+        int minFloor = DefaultMinFloor,
+        int maxFloor = DefaultMaxFloor)
     {
         if (elevatorCount <= 0)
         {
@@ -42,7 +45,7 @@ public sealed class ElevatorController
 
         for (var i = 0; i < elevatorCount; i++)
         {
-            _elevators.Add(new Elevator(i, _minFloor, routing, elevatorCapacity));
+            _elevators.Add(new Elevator(i, _minFloor, _minFloor, _maxFloor, routing, elevatorCapacity));
         }
     }
 
@@ -75,7 +78,7 @@ public sealed class ElevatorController
 
         foreach (var elevator in _elevators)
         {
-            elevator.Step(_minFloor, _maxFloor);
+            elevator.Step();
             if (elevator.State == ElevatorState.OpeningDoors)
             {
                 elevator.UnloadAtCurrentFloor();
@@ -197,7 +200,7 @@ public sealed class ElevatorController
 
                 var selectedElevator = _scheduler.SelectElevator(availableElevators, person.StartFloor, person.DesiredDirection);
                 person.AssignToElevator(selectedElevator.Id);
-                selectedElevator.AddStop(person.StartFloor, _minFloor, _maxFloor);
+                selectedElevator.AddStop(person.StartFloor);
             }
         }
     }
@@ -225,7 +228,7 @@ public sealed class ElevatorController
                 continue;
             }
 
-            elevator.AddStop(person.DestinationFloor, _minFloor, _maxFloor);
+            elevator.AddStop(person.DestinationFloor);
         }
 
         if (queue.Count == 0)

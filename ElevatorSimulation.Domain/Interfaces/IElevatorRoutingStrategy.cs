@@ -6,5 +6,5 @@ namespace ElevatorSimulation.Domain.Interfaces;
 // Implementations call the internal helpers on Elevator.
 public interface IElevatorRoutingStrategy
 {
-    void Step(Elevator elevator, int minFloor, int maxFloor);
+    void Step(Elevator elevator);
 }

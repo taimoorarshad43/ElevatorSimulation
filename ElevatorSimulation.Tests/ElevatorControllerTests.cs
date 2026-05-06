@@ -119,6 +119,20 @@ public class ElevatorControllerTests
         Assert.Equal(1, controller.GetSystemState().Elevators[0].CurrentFloor);
     }
 
-    private static ElevatorController CreateController(int elevatorCount = 3, int elevatorCapacity = Elevator.DefaultCapacity)
-        => new(new NearestElevatorScheduler(), new NearestStopRoutingStrategy(), elevatorCount, elevatorCapacity);
+    [Fact]
+    public void HandlePersonRequest_UsesConfiguredFloorRange()
+    {
+        var controller = CreateController(elevatorCount: 1, elevatorCapacity: 2, minFloor: -2, maxFloor: 4);
+
+        Assert.True(controller.HandlePersonRequest(-2, 4));
+        Assert.False(controller.HandlePersonRequest(-3, 1));
+        Assert.False(controller.HandlePersonRequest(1, 5));
+    }
+
+    private static ElevatorController CreateController(
+        int elevatorCount = 3,
+        int elevatorCapacity = Elevator.DefaultCapacity,
+        int minFloor = ElevatorController.DefaultMinFloor,
+        int maxFloor = ElevatorController.DefaultMaxFloor)
+        => new(new NearestElevatorScheduler(), new NearestStopRoutingStrategy(), elevatorCount, elevatorCapacity, minFloor, maxFloor);
 }
