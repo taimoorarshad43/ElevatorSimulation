@@ -1,0 +1,50 @@
+using ElevatorSimulation.Api.Contracts;
+using ElevatorSimulation.Api.Simulation;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<SimulationHost>();
+
+var app = builder.Build();
+
+app.MapGet("/api/simulation/state", (SimulationHost host) =>
+    Results.Ok(host.GetState()));
+
+app.MapPost("/api/simulation/config", (ConfigureSimulationRequest request, SimulationHost host) =>
+{
+    try
+    {
+        return Results.Ok(host.Configure(request.ToConfiguration()));
+    }
+    catch (ArgumentOutOfRangeException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+});
+
+app.MapPost("/api/simulation/reset", (SimulationHost host) =>
+    Results.Ok(host.Reset()));
+
+app.MapPost("/api/simulation/people", (PersonTripRequest request, SimulationHost host) =>
+{
+    var result = host.AddPerson(request.StartFloor, request.DestinationFloor);
+    if (!result.Accepted)
+    {
+        return Results.BadRequest(new { error = "Invalid person trip request." });
+    }
+
+    return Results.Ok(result.State);
+});
+
+app.MapPost("/api/simulation/steps", (StepSimulationRequest request, SimulationHost host) =>
+{
+    if (request.Count <= 0)
+    {
+        return Results.BadRequest(new { error = "Step count must be greater than zero." });
+    }
+
+    return Results.Ok(host.Step(request.Count));
+});
+
+app.Run();
+
+public partial class Program;
