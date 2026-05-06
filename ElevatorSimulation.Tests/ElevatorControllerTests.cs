@@ -129,6 +129,23 @@ public class ElevatorControllerTests
         Assert.False(controller.HandlePersonRequest(1, 5));
     }
 
+    [Fact]
+    public void Constructor_Throws_WhenElevatorCountExceedsFloorCount()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CreateController(elevatorCount: 6, minFloor: 0, maxFloor: 4));
+
+        Assert.Equal("elevatorCount", exception.ParamName);
+    }
+
+    [Fact]
+    public void Constructor_AllowsElevatorCountEqualToFloorCount()
+    {
+        var controller = CreateController(elevatorCount: 5, minFloor: 0, maxFloor: 4);
+
+        Assert.Equal(5, controller.GetSystemState().Elevators.Count);
+    }
+
     private static ElevatorController CreateController(
         int elevatorCount = 3,
         int elevatorCapacity = Elevator.DefaultCapacity,

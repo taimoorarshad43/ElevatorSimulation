@@ -5,29 +5,11 @@ using ElevatorSimulation.Domain.Entities;
 using ElevatorSimulation.Domain.Routing;
 using ElevatorSimulation.Domain.Enums;
 
-var elevatorCapacity = Elevator.DefaultCapacity;
-var minFloor = ElevatorController.DefaultMinFloor;
-var maxFloor = ElevatorController.DefaultMaxFloor;
-
-if (args.Length is 2 or > 3)
+const string usage = "Usage: dotnet run -- [elevatorCount] [elevatorCapacity] [minFloor maxFloor]";
+if (!TryParseStartupOptions(args, out var options))
 {
-    Console.WriteLine("Usage: dotnet run -- [elevatorCapacity] [minFloor maxFloor]");
+    Console.WriteLine(usage);
     return;
-}
-
-if (args.Length >= 1 && !int.TryParse(args[0], out elevatorCapacity))
-{
-    Console.WriteLine("Usage: dotnet run -- [elevatorCapacity] [minFloor maxFloor]");
-    return;
-}
-
-if (args.Length == 3)
-{
-    if (!int.TryParse(args[1], out minFloor) || !int.TryParse(args[2], out maxFloor))
-    {
-        Console.WriteLine("Usage: dotnet run -- [elevatorCapacity] [minFloor maxFloor]");
-        return;
-    }
 }
 
 // Default routing strategy is LOOK - will add SCAN, FCFS, etc. later
@@ -37,10 +19,10 @@ try
     controller = new ElevatorController(
         new NearestElevatorScheduler(),
         new LookRoutingStrategy(),
-        elevatorCount: 3,
-        elevatorCapacity: elevatorCapacity,
-        minFloor: minFloor,
-        maxFloor: maxFloor);
+        elevatorCount: options.ElevatorCount,
+        elevatorCapacity: options.ElevatorCapacity,
+        minFloor: options.MinFloor,
+        maxFloor: options.MaxFloor);
 }
 catch (ArgumentOutOfRangeException ex)
 {
@@ -178,3 +160,47 @@ static string FormatElevatorCell(ElevatorStateSnapshot elevator)
     };
     return $"[E{elevator.ElevatorId}{direction}{state} {elevator.OccupancyCount}/{elevator.Capacity}]";
 }
+
+static bool TryParseStartupOptions(string[] args, out StartupOptions options)
+{
+    var elevatorCount = ElevatorController.DefaultElevatorCount;
+    var elevatorCapacity = Elevator.DefaultCapacity;
+    var minFloor = ElevatorController.DefaultMinFloor;
+    var maxFloor = ElevatorController.DefaultMaxFloor;
+
+    if (args.Length is 3 or > 4)
+    {
+        return false;
+    }
+
+    if (args.Length >= 1 && !int.TryParse(args[0], out elevatorCount))
+    {
+        return false;
+    }
+
+    if (args.Length >= 2 && !int.TryParse(args[1], out elevatorCapacity))
+    {
+        return false;
+    }
+
+    if (args.Length == 4
+        && (!int.TryParse(args[2], out minFloor)
+            || !int.TryParse(args[3], out maxFloor)))
+    {
+        return false;
+    }
+
+    options = new StartupOptions(
+        ElevatorCount: elevatorCount,
+        ElevatorCapacity: elevatorCapacity,
+        MinFloor: minFloor,
+        MaxFloor: maxFloor);
+
+    return true;
+}
+
+internal readonly record struct StartupOptions(
+    int ElevatorCount,
+    int ElevatorCapacity,
+    int MinFloor,
+    int MaxFloor);

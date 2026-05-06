@@ -8,6 +8,7 @@ namespace ElevatorSimulation.Application.Controllers;
 
 public sealed class ElevatorController
 {
+    public const int DefaultElevatorCount = 3;
     public const int DefaultMinFloor = 0;
     public const int DefaultMaxFloor = 9;
 
@@ -20,12 +21,12 @@ public sealed class ElevatorController
     private readonly int _minFloor;
     private readonly int _maxFloor;
 
-    // Constructor initializes the scheduler and should take a variable number of elevators (right now we hardcode 3)
+    // Constructor initializes the scheduler and should take a variable number of elevators
     // Takes a scheduler and a routing strategy
     public ElevatorController(
         IElevatorScheduler scheduler,
         IElevatorRoutingStrategy routing,
-        int elevatorCount = 3,
+        int elevatorCount = DefaultElevatorCount,
         int elevatorCapacity = Elevator.DefaultCapacity,
         int minFloor = DefaultMinFloor,
         int maxFloor = DefaultMaxFloor)
@@ -37,6 +38,11 @@ public sealed class ElevatorController
         if (minFloor >= maxFloor)
         {
             throw new ArgumentOutOfRangeException(nameof(minFloor), "Minimum floor must be less than maximum floor.");
+        }
+        var floorCount = maxFloor - minFloor + 1;
+        if (elevatorCount > floorCount)
+        {
+            throw new ArgumentOutOfRangeException(nameof(elevatorCount), "Elevator count cannot exceed total number of floors.");
         }
 
         _scheduler = scheduler;
