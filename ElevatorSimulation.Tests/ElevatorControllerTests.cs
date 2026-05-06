@@ -1,6 +1,7 @@
 using ElevatorSimulation.Application.Controllers;
 using ElevatorSimulation.Application.Services;
 using ElevatorSimulation.Domain.Entities;
+using ElevatorSimulation.Domain.Enums;
 using ElevatorSimulation.Domain.Routing;
 
 namespace ElevatorSimulation.Tests;
@@ -23,12 +24,14 @@ public class ElevatorControllerTests
 
         controller.Step();
         controller.Step();
+        controller.Step();
+        controller.Step();
 
         Assert.Equal(0, controller.RidingPeopleCount);
         Assert.Equal(1, controller.ArrivedPeopleCount);
-        Assert.Equal(3, controller.TotalControllerSteps);
+        Assert.Equal(5, controller.TotalControllerSteps);
         Assert.Equal(1, controller.TotalWaitStepIncrements);
-        Assert.Equal(2, controller.TotalRideStepIncrements);
+        Assert.Equal(4, controller.TotalRideStepIncrements);
     }
 
     [Fact]
@@ -61,8 +64,10 @@ public class ElevatorControllerTests
 
         Assert.True(controller.HandlePersonRequest(2, 0)); // down
 
+        controller.Step(); // close doors at floor 0
         controller.Step(); // move to floor 1
-        controller.Step(); // move to floor 2 and board second person
+        controller.Step(); // move to floor 2
+        controller.Step(); // open doors and board second person
 
         Assert.Equal(0, controller.WaitingPeopleCount);
         Assert.Equal(2, controller.RidingPeopleCount);
@@ -89,11 +94,29 @@ public class ElevatorControllerTests
         Assert.Equal(1, controller.TotalWaitStepIncrements);
         Assert.Equal(0, controller.TotalRideStepIncrements);
 
-        controller.Step(); // elevator reaches floor 2 and boards person
-        controller.Step(); // person rides toward floor 4
+        controller.Step(); // elevator reaches floor 2
+        controller.Step(); // doors open and person boards
+        controller.Step(); // doors close while person is in-car
 
-        Assert.Equal(2, controller.TotalWaitStepIncrements);
+        Assert.Equal(3, controller.TotalWaitStepIncrements);
         Assert.Equal(1, controller.TotalRideStepIncrements);
+    }
+
+    [Fact]
+    public void ElevatorState_TransitionsThroughDoorSequenceBeforeNextMove()
+    {
+        var controller = CreateController(elevatorCount: 1, elevatorCapacity: 2);
+        Assert.True(controller.HandlePersonRequest(0, 3));
+
+        controller.Step(); // open doors at pickup floor
+        Assert.Equal(ElevatorState.OpeningDoors, controller.GetSystemState().Elevators[0].State);
+
+        controller.Step(); // close doors
+        Assert.Equal(ElevatorState.ClosingDoors, controller.GetSystemState().Elevators[0].State);
+
+        controller.Step(); // move away from pickup floor
+        Assert.Equal(ElevatorState.Moving, controller.GetSystemState().Elevators[0].State);
+        Assert.Equal(1, controller.GetSystemState().Elevators[0].CurrentFloor);
     }
 
     private static ElevatorController CreateController(int elevatorCount = 3, int elevatorCapacity = Elevator.DefaultCapacity)

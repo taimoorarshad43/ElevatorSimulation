@@ -142,7 +142,7 @@ static void RenderSystem(SystemStateSnapshot state)
                 $"P{person.PersonId}({person.StartFloor}->{person.DestinationFloor},w{person.WaitSteps},r{person.RideSteps})"));
         var stops = elevator.Stops.Count == 0 ? "-" : string.Join(", ", elevator.Stops);
         Console.WriteLine(
-            $"E{elevator.ElevatorId} @F{elevator.CurrentFloor} dir={elevator.Direction} load={elevator.OccupancyCount}/{elevator.Capacity} stops=[{stops}] riders: {occupants}");
+            $"E{elevator.ElevatorId} @F{elevator.CurrentFloor} dir={elevator.Direction} state={elevator.State} load={elevator.OccupancyCount}/{elevator.Capacity} stops=[{stops}] riders: {occupants}");
     }
     Console.WriteLine();
 }
@@ -155,5 +155,11 @@ static string FormatElevatorCell(ElevatorStateSnapshot elevator)
         Direction.Down => "v",
         _ => "="
     };
-    return $"[E{elevator.ElevatorId}{direction} {elevator.OccupancyCount}/{elevator.Capacity}]";
+    var state = elevator.State switch
+    {
+        ElevatorState.OpeningDoors => "O",
+        ElevatorState.ClosingDoors => "C",
+        _ => "-"
+    };
+    return $"[E{elevator.ElevatorId}{direction}{state} {elevator.OccupancyCount}/{elevator.Capacity}]";
 }

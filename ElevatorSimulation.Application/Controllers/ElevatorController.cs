@@ -76,8 +76,11 @@ public sealed class ElevatorController
         foreach (var elevator in _elevators)
         {
             elevator.Step(_minFloor, _maxFloor);
-            elevator.UnloadAtCurrentFloor();
-            BoardWaitingPeopleAtCurrentFloor(elevator);
+            if (elevator.State == ElevatorState.OpeningDoors)
+            {
+                elevator.UnloadAtCurrentFloor();
+                BoardWaitingPeopleAtCurrentFloor(elevator);
+            }
         }
 
         AssignWaitingPeopleToElevators();
@@ -102,6 +105,7 @@ public sealed class ElevatorController
                 ElevatorId: elevator.Id,
                 CurrentFloor: elevator.CurrentFloor,
                 Direction: elevator.Direction,
+                State: elevator.State,
                 OccupancyCount: elevator.OccupancyCount,
                 Capacity: elevator.Capacity,
                 Stops: elevator.Stops.Order().ToList(),

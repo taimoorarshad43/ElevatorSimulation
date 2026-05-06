@@ -18,6 +18,7 @@ public sealed record ElevatorStateSnapshot(
     int ElevatorId,
     int CurrentFloor,
     Direction Direction,
+    ElevatorState State,
     int OccupancyCount,
     int Capacity,
     IReadOnlyList<int> Stops,

@@ -6,3 +6,11 @@ public enum Direction
     Idle = 0,
     Up = 1
 }
+
+public enum ElevatorState
+{
+    Idle = 0,
+    Moving = 1,
+    OpeningDoors = 2,
+    ClosingDoors = 3
+}

@@ -8,6 +8,8 @@ public sealed class Elevator
     private readonly SortedSet<int> _stops = [];
     private readonly IElevatorRoutingStrategy _routing;
     private readonly List<Person> _occupants = [];
+    private bool _doorOpenPending;
+    private bool _doorClosePending;
 
     public const int DefaultCapacity = 8;
     public const int MaxCapacity = 15;
@@ -24,6 +26,7 @@ public sealed class Elevator
         Id = id;
         CurrentFloor = startFloor;
         Direction = Direction.Idle;
+        State = ElevatorState.Idle;
         _routing = routing;
         Capacity = capacity;
     }
@@ -33,6 +36,8 @@ public sealed class Elevator
     public int CurrentFloor { get; private set; }
 
     public Direction Direction { get; private set; }
+
+    public ElevatorState State { get; private set; }
 
     public int Capacity { get; }
 
@@ -44,9 +49,40 @@ public sealed class Elevator
 
     public IReadOnlyCollection<int> Stops => _stops;
 
-    // Step is where we put the routing strategy to work
+    // Step advances one state action at a time so door operations are explicit.
     public void Step(int minFloor, int maxFloor)
-        => _routing.Step(this, minFloor, maxFloor);
+    {
+        if (_doorOpenPending)
+        {
+            _doorOpenPending = false;
+            _doorClosePending = true;
+            Direction = Direction.Idle;
+            State = ElevatorState.OpeningDoors;
+            return;
+        }
+
+        if (_doorClosePending)
+        {
+            _doorClosePending = false;
+            Direction = Direction.Idle;
+            State = ElevatorState.ClosingDoors;
+            return;
+        }
+
+        var floorBeforeStep = CurrentFloor;
+        var stopsBeforeStep = _stops.ToHashSet();
+
+        _routing.Step(this, minFloor, maxFloor);
+
+        State = floorBeforeStep == CurrentFloor
+            ? ElevatorState.Idle
+            : ElevatorState.Moving;
+
+        if (stopsBeforeStep.Contains(CurrentFloor))
+        {
+            QueueDoorCycle();
+        }
+    }
 
     public bool AddStop(int floor, int minFloor, int maxFloor)
     {
@@ -59,6 +95,7 @@ public sealed class Elevator
         // If the floor is the current floor, we don't need to add it
         if (floor == CurrentFloor)
         {
+            QueueDoorCycle();
             return true;
         }
 
@@ -125,4 +162,14 @@ public sealed class Elevator
 
     public static bool IsValidCapacity(int capacity)
         => capacity > 0 && capacity <= MaxCapacity;
+
+    private void QueueDoorCycle()
+    {
+        if (_doorOpenPending || _doorClosePending || State == ElevatorState.OpeningDoors || State == ElevatorState.ClosingDoors)
+        {
+            return;
+        }
+
+        _doorOpenPending = true;
+    }
 }
