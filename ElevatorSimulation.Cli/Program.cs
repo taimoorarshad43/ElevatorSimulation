@@ -4,11 +4,36 @@ using ElevatorSimulation.Domain.Enums;
 using ElevatorSimulation.Domain.Requests;
 using ElevatorSimulation.Domain.Routing;
 
+var elevatorCapacity = 8;
+if (args.Length > 1 || (args.Length == 1 && !int.TryParse(args[0], out _)))
+{
+    Console.WriteLine("Usage: dotnet run -- [elevatorCapacity]");
+    return;
+}
+
+if (args.Length == 1 && int.TryParse(args[0], out var parsedCapacity))
+{
+    elevatorCapacity = parsedCapacity;
+}
+
 // Default routing strategy is LOOK - will add SCAN, FCFS, etc. later
-var controller = new ElevatorController(new NearestElevatorScheduler(), new LookRoutingStrategy());
+ElevatorController controller;
+try
+{
+    controller = new ElevatorController(
+        new NearestElevatorScheduler(),
+        new LookRoutingStrategy(),
+        elevatorCount: 3,
+        elevatorCapacity: elevatorCapacity);
+}
+catch (ArgumentOutOfRangeException ex)
+{
+    Console.WriteLine(ex.Message);
+    return;
+}
 
 Console.WriteLine("Simple Elevator CLI");
-Console.WriteLine("Commands: status | hall <floor> <up|down> | dest <elevatorId> <floor> | step [count] | help | quit");
+Console.WriteLine("Commands: status | person <startFloor> <destinationFloor> | hall <floor> <up|down> | dest <elevatorId> <floor> | step [count] | help | quit");
 
 // Main loop, will continue running
 while (true)
@@ -30,6 +55,19 @@ while (true)
             {
                 Console.WriteLine(line);
             }
+            break;
+
+        case "person":
+            if (parts.Length != 3
+                || !int.TryParse(parts[1], out var startFloor)
+                || !int.TryParse(parts[2], out var destinationFloor))
+            {
+                Console.WriteLine("Usage: person <startFloor> <destinationFloor>");
+                break;
+            }
+
+            var personOk = controller.HandlePersonRequest(startFloor, destinationFloor);
+            Console.WriteLine(personOk ? "Person trip accepted." : "Person trip rejected.");
             break;
 
         case "hall":
@@ -88,7 +126,7 @@ while (true)
             break;
 
         case "help":
-            Console.WriteLine("Commands: status | hall <floor> <up|down> | dest <elevatorId> <floor> | step [count] | help | quit");
+            Console.WriteLine("Commands: status | person <startFloor> <destinationFloor> | hall <floor> <up|down> | dest <elevatorId> <floor> | step [count] | help | quit");
             break;
 
         case "quit":

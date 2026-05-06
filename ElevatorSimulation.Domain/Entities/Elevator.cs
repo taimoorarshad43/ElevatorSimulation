@@ -7,15 +7,24 @@ public sealed class Elevator
 {
     private readonly SortedSet<int> _stops = [];
     private readonly IElevatorRoutingStrategy _routing;
+    private readonly List<Person> _occupants = [];
+
+    public const int MaxSupportedCapacity = 15;
 
     // Constructor
     // Give the elevator an id, start floor, and routing strategy
-    public Elevator(int id, int startFloor, IElevatorRoutingStrategy routing)
+    public Elevator(int id, int startFloor, IElevatorRoutingStrategy routing, int capacity = 8)
     {
+        if (capacity <= 0 || capacity > MaxSupportedCapacity)
+        {
+            throw new ArgumentOutOfRangeException(nameof(capacity), $"Capacity must be between 1 and {MaxSupportedCapacity}.");
+        }
+
         Id = id;
         CurrentFloor = startFloor;
         Direction = Direction.Idle;
         _routing = routing;
+        Capacity = capacity;
     }
 
     public int Id { get; }
@@ -23,6 +32,12 @@ public sealed class Elevator
     public int CurrentFloor { get; private set; }
 
     public Direction Direction { get; private set; }
+
+    public int Capacity { get; }
+
+    public int OccupancyCount => _occupants.Count;
+
+    public IReadOnlyCollection<Person> Occupants => _occupants;
 
     public IReadOnlyCollection<int> Stops => _stops;
 
@@ -45,6 +60,38 @@ public sealed class Elevator
         }
 
         return _stops.Add(floor);
+    }
+
+    public bool TryBoard(Person person)
+    {
+        if (person.State != PersonState.Waiting || OccupancyCount >= Capacity)
+        {
+            return false;
+        }
+
+        person.Board(Id, CurrentFloor);
+        _occupants.Add(person);
+        return true;
+    }
+
+    public IReadOnlyList<Person> UnloadAtCurrentFloor()
+    {
+        var departingPeople = _occupants
+            .Where(person => person.DestinationFloor == CurrentFloor)
+            .ToList();
+
+        if (departingPeople.Count == 0)
+        {
+            return departingPeople;
+        }
+
+        foreach (var person in departingPeople)
+        {
+            person.Arrive(CurrentFloor);
+        }
+
+        _occupants.RemoveAll(person => person.DestinationFloor == CurrentFloor);
+        return departingPeople;
     }
 
     internal void SetDirectionForRouting(Direction direction)
