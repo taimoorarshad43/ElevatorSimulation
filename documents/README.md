@@ -1,11 +1,13 @@
 # Elevator Simulation (CLI, layered + strategy)
 
-This project is a **.NET 8** CLI elevator simulator. Defaults: **3 elevators** on floors **0–9** (inclusive), and supports configurable elevator count and floor range at startup. Time advances only when you run `step`; each step updates every elevator in lockstep.
+This project is a **.NET 8** CLI elevator simulator. Defaults: **3 elevators** on floors **0–9** (inclusive), and supports configurable elevator count, floor range, and energy model inputs at startup. Time advances only when you run `step`; each step updates every elevator in lockstep.
 
 ## Requirements covered
 
 - Configurable elevator count (default `3`), capped at total floor count
 - Configurable floor range (default `0–9`)
+- Energy tracking per elevator and fleet total
+- Configurable linear move energy model (`baseMoveEnergy + (capacity - 1) * energyPerAdditionalCapacityUnit`)
 - Person-first trip requests (`startFloor -> destinationFloor`)
 - Discrete-time simulation via `step`
 - Multiple concurrent requests (stops queued per car)
@@ -37,7 +39,7 @@ dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj
 Optional startup args:
 
 ```bash
-dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- [elevatorCount] [elevatorCapacity] [minFloor maxFloor]
+dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- [elevatorCount] [elevatorCapacity] [minFloor maxFloor] [baseMoveEnergy energyPerAdditionalCapacityUnit]
 ```
 
 Run tests at the solution root with:
@@ -50,7 +52,7 @@ dotnet test
 
 Commands are **case-insensitive** on the first word.
 
-- `status` — print each elevator status, fleet person counts, and aggregate timing counters.
+- `status` — print each elevator status, fleet person counts, aggregate timing counters, and energy totals.
 - `json` — print a full JSON snapshot, including global per-person timing (`people[*].waitSteps`, `rideSteps`, `totalSteps`).
 - `person <startFloor> <destinationFloor>` — create a new person trip request.
 - `step [count]` — advance the simulation by one step (default) or `count` steps.
