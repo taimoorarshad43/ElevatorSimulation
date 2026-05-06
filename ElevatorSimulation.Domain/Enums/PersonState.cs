@@ -2,7 +2,7 @@ namespace ElevatorSimulation.Domain.Enums;
 
 public enum PersonState
 {
-    Waiting = 0,
-    Riding = 1,
+    InHall = 0,
+    InCar = 1,
     Arrived = 2
 }

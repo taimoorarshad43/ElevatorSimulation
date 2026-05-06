@@ -9,15 +9,16 @@ public sealed class Elevator
     private readonly IElevatorRoutingStrategy _routing;
     private readonly List<Person> _occupants = [];
 
-    public const int MaxSupportedCapacity = 15;
+    public const int DefaultCapacity = 8;
+    public const int MaxCapacity = 15;
 
     // Constructor
     // Give the elevator an id, start floor, and routing strategy
-    public Elevator(int id, int startFloor, IElevatorRoutingStrategy routing, int capacity = 8)
+    public Elevator(int id, int startFloor, IElevatorRoutingStrategy routing, int capacity = DefaultCapacity)
     {
-        if (capacity <= 0 || capacity > MaxSupportedCapacity)
+        if (!IsValidCapacity(capacity))
         {
-            throw new ArgumentOutOfRangeException(nameof(capacity), $"Capacity must be between 1 and {MaxSupportedCapacity}.");
+            throw new ArgumentOutOfRangeException(nameof(capacity), $"Capacity must be between 1 and {MaxCapacity}.");
         }
 
         Id = id;
@@ -36,6 +37,8 @@ public sealed class Elevator
     public int Capacity { get; }
 
     public int OccupancyCount => _occupants.Count;
+
+    public bool HasAvailableCapacity => OccupancyCount < Capacity;
 
     public IReadOnlyCollection<Person> Occupants => _occupants;
 
@@ -64,7 +67,7 @@ public sealed class Elevator
 
     public bool TryBoard(Person person)
     {
-        if (person.State != PersonState.Waiting || OccupancyCount >= Capacity)
+        if (person.State != PersonState.InHall || !HasAvailableCapacity)
         {
             return false;
         }
@@ -119,4 +122,7 @@ public sealed class Elevator
 
     internal void RemoveStopAtCurrentFloorIfPresent()
         => _stops.Remove(CurrentFloor);
+
+    public static bool IsValidCapacity(int capacity)
+        => capacity > 0 && capacity <= MaxCapacity;
 }

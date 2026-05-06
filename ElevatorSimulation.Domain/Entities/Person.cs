@@ -10,7 +10,7 @@ public sealed class Person
         StartFloor = startFloor;
         DestinationFloor = destinationFloor;
         CurrentFloor = startFloor;
-        State = PersonState.Waiting;
+        State = PersonState.InHall;
     }
 
     public int Id { get; }
@@ -25,6 +25,12 @@ public sealed class Person
 
     public PersonState State { get; private set; }
 
+    public int WaitSteps { get; private set; }
+
+    public int RideSteps { get; private set; }
+
+    public int TotalSteps => WaitSteps + RideSteps;
+
     public Direction DesiredDirection =>
         DestinationFloor > StartFloor ? Direction.Up : Direction.Down;
 
@@ -38,7 +44,7 @@ public sealed class Person
     {
         AssignedElevatorId = elevatorId;
         CurrentFloor = currentFloor;
-        State = PersonState.Riding;
+        State = PersonState.InCar;
     }
 
     public void Arrive(int currentFloor)
@@ -46,5 +52,17 @@ public sealed class Person
         CurrentFloor = currentFloor;
         State = PersonState.Arrived;
         AssignedElevatorId = null;
+    }
+
+    public void CountStep()
+    {
+        if (State == PersonState.InHall)
+        {
+            WaitSteps++;
+        }
+        else if (State == PersonState.InCar)
+        {
+            RideSteps++;
+        }
     }
 }

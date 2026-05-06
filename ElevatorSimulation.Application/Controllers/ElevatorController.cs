@@ -1,8 +1,8 @@
 using ElevatorSimulation.Domain.Entities;
 using ElevatorSimulation.Domain.Enums;
 using ElevatorSimulation.Domain.Interfaces;
-using ElevatorSimulation.Domain.Requests;
 using ElevatorSimulation.Application.Interfaces;
+using ElevatorSimulation.Application.Models;
 
 namespace ElevatorSimulation.Application.Controllers;
 
@@ -14,10 +14,8 @@ public sealed class ElevatorController
     private readonly Dictionary<int, Person> _people = [];
     private readonly IElevatorScheduler _scheduler;
     private int _nextPersonId = 1;
-
-    // Floors are hardcoded for now but will be variable soon
-    private const int MinFloor = 0;
-    private const int MaxFloor = 9;
+    private readonly int _minFloor;
+    private readonly int _maxFloor;
 
     // Constructor initializes the scheduler and should take a variable number of elevators (right now we hardcode 3)
     // Takes a scheduler and a routing strategy
@@ -25,38 +23,27 @@ public sealed class ElevatorController
         IElevatorScheduler scheduler,
         IElevatorRoutingStrategy routing,
         int elevatorCount = 3,
-        int elevatorCapacity = 8)
+        int elevatorCapacity = Elevator.DefaultCapacity,
+        int minFloor = 0,
+        int maxFloor = 9)
     {
         if (elevatorCount <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(elevatorCount), "Elevator count must be greater than zero.");
         }
+        if (minFloor >= maxFloor)
+        {
+            throw new ArgumentOutOfRangeException(nameof(minFloor), "Minimum floor must be less than maximum floor.");
+        }
 
         _scheduler = scheduler;
+        _minFloor = minFloor;
+        _maxFloor = maxFloor;
 
         for (var i = 0; i < elevatorCount; i++)
         {
-            _elevators.Add(new Elevator(i, MinFloor, routing, elevatorCapacity));
+            _elevators.Add(new Elevator(i, _minFloor, routing, elevatorCapacity));
         }
-    }
-
-    // Where we can handle request and add new requests to the elevator later (priority, VIP, etc.)
-    public bool HandleHallRequest(HallRequest request)
-    {
-        if (!IsValidFloor(request.Floor)) return false;
-
-        var elevator = _scheduler.SelectElevator(_elevators, request);
-        return elevator.AddStop(request.Floor, MinFloor, MaxFloor);
-    }
-
-    public bool HandleCarRequest(CarRequest request)
-    {
-        if (!IsValidFloor(request.Floor)) return false;
-
-        var elevator = _elevators.FirstOrDefault(e => e.Id == request.ElevatorId);
-        if (elevator is null) return false;
-
-        return elevator.AddStop(request.Floor, MinFloor, MaxFloor);
     }
 
     public bool HandlePersonRequest(int startFloor, int destinationFloor)
@@ -83,9 +70,12 @@ public sealed class ElevatorController
     // All this does is call the step method on each elevator
     public void Step()
     {
+        TotalControllerSteps++;
+        CountActivePersonStepTimings();
+
         foreach (var elevator in _elevators)
         {
-            elevator.Step(MinFloor, MaxFloor);
+            elevator.Step(_minFloor, _maxFloor);
             elevator.UnloadAtCurrentFloor();
             BoardWaitingPeopleAtCurrentFloor(elevator);
         }
@@ -93,31 +83,81 @@ public sealed class ElevatorController
         AssignWaitingPeopleToElevators();
     }
 
-    public int WaitingPeopleCount => _people.Values.Count(person => person.State == PersonState.Waiting);
+    public int TotalControllerSteps { get; private set; }
 
-    public int RidingPeopleCount => _people.Values.Count(person => person.State == PersonState.Riding);
+    public int TotalWaitStepIncrements { get; private set; }
+
+    public int TotalRideStepIncrements { get; private set; }
+
+    public int WaitingPeopleCount => _people.Values.Count(person => person.State == PersonState.InHall);
+
+    public int RidingPeopleCount => _people.Values.Count(person => person.State == PersonState.InCar);
 
     public int ArrivedPeopleCount => _people.Values.Count(person => person.State == PersonState.Arrived);
 
-    // For a CLI interface, we need to get the status of the elevators
-    // Returns a status string for each elevator
-    public IReadOnlyList<string> GetStatusLines()
+    public SystemStateSnapshot GetSystemState()
     {
-        var lines = _elevators.Select(elevator =>
-        {
-            var pending = elevator.Stops.Count == 0
-                ? "-"
-                : string.Join(", ", elevator.Stops);
-            return $"Elevator {elevator.Id}: floor={elevator.CurrentFloor}, direction={elevator.Direction}, occupancy={elevator.OccupancyCount}/{elevator.Capacity}, stops=[{pending}]";
-        }).ToList();
+        var elevatorSnapshots = _elevators
+            .Select(elevator => new ElevatorStateSnapshot(
+                ElevatorId: elevator.Id,
+                CurrentFloor: elevator.CurrentFloor,
+                Direction: elevator.Direction,
+                OccupancyCount: elevator.OccupancyCount,
+                Capacity: elevator.Capacity,
+                Stops: elevator.Stops.Order().ToList(),
+                Occupants: elevator.Occupants
+                    .Select(person => new PersonSnapshot(
+                        PersonId: person.Id,
+                        StartFloor: person.StartFloor,
+                        DestinationFloor: person.DestinationFloor,
+                        State: person.State,
+                        WaitSteps: person.WaitSteps,
+                        RideSteps: person.RideSteps,
+                        TotalSteps: person.TotalSteps,
+                        AssignedElevatorId: person.AssignedElevatorId))
+                    .OrderBy(person => person.PersonId)
+                    .ToList()))
+            .OrderBy(elevator => elevator.ElevatorId)
+            .ToList();
 
-        lines.Add($"People: waiting={WaitingPeopleCount}, riding={RidingPeopleCount}, arrived={ArrivedPeopleCount}");
-        return lines;
+        var floorSnapshots = Enumerable
+            .Range(_minFloor, _maxFloor - _minFloor + 1)
+            .Select(floor =>
+            {
+                var waitingPeople = _waitingPeopleByFloor.TryGetValue(floor, out var queue)
+                    ? queue.Select(person => new PersonSnapshot(
+                            PersonId: person.Id,
+                            StartFloor: person.StartFloor,
+                            DestinationFloor: person.DestinationFloor,
+                            State: person.State,
+                            WaitSteps: person.WaitSteps,
+                            RideSteps: person.RideSteps,
+                            TotalSteps: person.TotalSteps,
+                            AssignedElevatorId: person.AssignedElevatorId))
+                        .OrderBy(person => person.PersonId)
+                        .ToList()
+                    : [];
+                return new FloorStateSnapshot(floor, waitingPeople);
+            })
+            .OrderByDescending(floor => floor.Floor)
+            .ToList();
+
+        return new SystemStateSnapshot(
+            MinFloor: _minFloor,
+            MaxFloor: _maxFloor,
+            ControllerSteps: TotalControllerSteps,
+            TotalWaitStepIncrements: TotalWaitStepIncrements,
+            TotalRideStepIncrements: TotalRideStepIncrements,
+            WaitingPeopleCount: WaitingPeopleCount,
+            RidingPeopleCount: RidingPeopleCount,
+            ArrivedPeopleCount: ArrivedPeopleCount,
+            Elevators: elevatorSnapshots,
+            Floors: floorSnapshots);
     }
 
     // Helper function to check if the floor is valid
-    private static bool IsValidFloor(int floor)
-        => floor >= MinFloor && floor <= MaxFloor;
+    private bool IsValidFloor(int floor)
+        => floor >= _minFloor && floor <= _maxFloor;
 
     private void AssignWaitingPeopleToElevators()
     {
@@ -126,7 +166,7 @@ public sealed class ElevatorController
             var queue = _waitingPeopleByFloor[floor];
             foreach (var person in queue)
             {
-                if (person.State != PersonState.Waiting)
+                if (person.State != PersonState.InHall)
                 {
                     continue;
                 }
@@ -134,7 +174,7 @@ public sealed class ElevatorController
                 if (person.AssignedElevatorId is int assignedElevatorId)
                 {
                     var assignedElevator = _elevators.FirstOrDefault(elevator => elevator.Id == assignedElevatorId);
-                    if (assignedElevator is not null && assignedElevator.OccupancyCount < assignedElevator.Capacity)
+                    if (assignedElevator is not null && assignedElevator.HasAvailableCapacity)
                     {
                         continue;
                     }
@@ -143,7 +183,7 @@ public sealed class ElevatorController
                 }
 
                 var availableElevators = _elevators
-                    .Where(elevator => elevator.OccupancyCount < elevator.Capacity)
+                    .Where(elevator => elevator.HasAvailableCapacity)
                     .ToList();
 
                 if (availableElevators.Count == 0)
@@ -151,10 +191,9 @@ public sealed class ElevatorController
                     break;
                 }
 
-                var request = new HallRequest(person.StartFloor, person.DesiredDirection);
-                var selectedElevator = _scheduler.SelectElevator(availableElevators, request);
+                var selectedElevator = _scheduler.SelectElevator(availableElevators, person.StartFloor, person.DesiredDirection);
                 person.AssignToElevator(selectedElevator.Id);
-                selectedElevator.AddStop(person.StartFloor, MinFloor, MaxFloor);
+                selectedElevator.AddStop(person.StartFloor, _minFloor, _maxFloor);
             }
         }
     }
@@ -171,7 +210,7 @@ public sealed class ElevatorController
         {
             var person = queue.Dequeue();
 
-            if (person.State != PersonState.Waiting)
+            if (person.State != PersonState.InHall)
             {
                 continue;
             }
@@ -182,12 +221,29 @@ public sealed class ElevatorController
                 continue;
             }
 
-            elevator.AddStop(person.DestinationFloor, MinFloor, MaxFloor);
+            elevator.AddStop(person.DestinationFloor, _minFloor, _maxFloor);
         }
 
         if (queue.Count == 0)
         {
             _waitingPeopleByFloor.Remove(elevator.CurrentFloor);
+        }
+    }
+
+    private void CountActivePersonStepTimings()
+    {
+        foreach (var person in _people.Values)
+        {
+            if (person.State == PersonState.InHall)
+            {
+                person.CountStep();
+                TotalWaitStepIncrements++;
+            }
+            else if (person.State == PersonState.InCar)
+            {
+                person.CountStep();
+                TotalRideStepIncrements++;
+            }
         }
     }
 }
