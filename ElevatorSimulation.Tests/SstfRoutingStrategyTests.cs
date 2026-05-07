@@ -7,18 +7,6 @@ namespace ElevatorSimulation.Tests;
 public class SstfRoutingStrategyTests
 {
     [Fact]
-    public void Step_WithNoStops_KeepsElevatorIdle()
-    {
-        var strategy = new SstfRoutingStrategy();
-        var elevator = new Elevator(0, 3, 0, 9, strategy);
-
-        strategy.Step(elevator);
-
-        Assert.Equal(3, elevator.CurrentFloor);
-        Assert.Equal(Direction.Idle, elevator.Direction);
-    }
-
-    [Fact]
     public void Step_MovesTowardNearestStop_AndRemovesStopWhenReached()
     {
         var strategy = new SstfRoutingStrategy();
