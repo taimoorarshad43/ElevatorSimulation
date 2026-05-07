@@ -11,7 +11,7 @@ class IElevatorRoutingStrategy {
 
 class IElevatorScheduler {
   <<interface>>
-  +SelectElevator(elevators, requestFloor, requestedDirection) Elevator
+  +SelectElevator(elevators: IEnumerable~Elevator~, requestFloor: int, requestedDirection: Direction) Elevator
 }
 
 class IElevatorEnergyModel {
@@ -20,6 +20,8 @@ class IElevatorEnergyModel {
 }
 
 class Elevator {
+  +DefaultCapacity: int
+  +MaxCapacity: int
   +Id: int
   +CurrentFloor: int
   +MinFloor: int
@@ -29,11 +31,14 @@ class Elevator {
   +Capacity: int
   +EnergyConsumed: decimal
   +OccupancyCount: int
-  +Stops
+  +HasAvailableCapacity: bool
+  +Occupants: IReadOnlyCollection~Person~
+  +Stops: IReadOnlyCollection~int~
   +Step() void
   +AddStop(floor: int) bool
   +TryBoard(person: Person) bool
   +UnloadAtCurrentFloor() IReadOnlyList~Person~
+  +IsValidCapacity(capacity: int) bool
 }
 
 class Person {
@@ -45,8 +50,10 @@ class Person {
   +State: PersonState
   +WaitSteps: int
   +RideSteps: int
+  +TotalSteps: int
   +DesiredDirection: Direction
   +AssignToElevator(elevatorId: int) void
+  +ClearAssignment() void
   +Board(elevatorId: int, currentFloor: int) void
   +Arrive(currentFloor: int) void
   +CountStep() void
@@ -60,8 +67,20 @@ class NearestStopRoutingStrategy {
   +Step(elevator: Elevator) void
 }
 
+class ScanRoutingStrategy {
+  +Step(elevator: Elevator) void
+}
+
+class SstfRoutingStrategy {
+  +Step(elevator: Elevator) void
+}
+
+class RoutingStrategyFactory {
+  +Create(strategyType: RoutingStrategyType) IElevatorRoutingStrategy
+}
+
 class NearestElevatorScheduler {
-  +SelectElevator(elevators, requestFloor, requestedDirection) Elevator
+  +SelectElevator(elevators: IEnumerable~Elevator~, requestFloor: int, requestedDirection: Direction) Elevator
 }
 
 class LinearEnergyModel {
@@ -71,9 +90,15 @@ class LinearEnergyModel {
 }
 
 class ElevatorController {
+  +DefaultElevatorCount: int
+  +DefaultMinFloor: int
+  +DefaultMaxFloor: int
   +HandlePersonRequest(startFloor: int, destinationFloor: int) bool
   +Step() void
   +GetSystemState() SystemStateSnapshot
+  +TotalControllerSteps: int
+  +TotalWaitStepIncrements: int
+  +TotalRideStepIncrements: int
   +WaitingPeopleCount: int
   +RidingPeopleCount: int
   +ArrivedPeopleCount: int
@@ -85,6 +110,11 @@ class SystemStateSnapshot {
   +MaxFloor: int
   +ControllerSteps: int
   +TotalEnergyConsumed: decimal
+  +TotalWaitStepIncrements: int
+  +TotalRideStepIncrements: int
+  +WaitingPeopleCount: int
+  +RidingPeopleCount: int
+  +ArrivedPeopleCount: int
   +Elevators: IReadOnlyList~ElevatorStateSnapshot~
   +Floors: IReadOnlyList~FloorStateSnapshot~
   +People: IReadOnlyList~PersonSnapshot~
@@ -97,6 +127,9 @@ class ElevatorStateSnapshot {
   +Direction: Direction
   +State: ElevatorState
   +EnergyConsumed: decimal
+  +OccupancyCount: int
+  +Capacity: int
+  +Stops: IReadOnlyList~int~
   +Occupants: IReadOnlyList~PersonSnapshot~
 }
 
@@ -112,6 +145,9 @@ class PersonSnapshot {
   +StartFloor: int
   +DestinationFloor: int
   +State: PersonState
+  +WaitSteps: int
+  +RideSteps: int
+  +TotalSteps: int
   +AssignedElevatorId: int?
 }
 
@@ -137,16 +173,25 @@ class PersonState {
   Arrived
 }
 
+class RoutingStrategyType {
+  <<enum>>
+  Look
+  Scan
+  Sstf
+}
+
 IElevatorRoutingStrategy <|.. LookRoutingStrategy
 IElevatorRoutingStrategy <|.. NearestStopRoutingStrategy
+IElevatorRoutingStrategy <|.. ScanRoutingStrategy
+IElevatorRoutingStrategy <|.. SstfRoutingStrategy
 IElevatorScheduler <|.. NearestElevatorScheduler
 IElevatorEnergyModel <|.. LinearEnergyModel
 
 ElevatorController *-- "1..*" Elevator : manages
 ElevatorController o-- "0..*" Person : tracks
 ElevatorController --> IElevatorScheduler : uses
-ElevatorController --> IElevatorRoutingStrategy : configures
-ElevatorController ..> IElevatorEnergyModel : optional ctor dep
+ElevatorController ..> IElevatorRoutingStrategy : ctor input
+ElevatorController ..> IElevatorEnergyModel : optional ctor input
 
 Elevator --> IElevatorRoutingStrategy : delegates routing
 Elevator --> IElevatorEnergyModel : move energy cost
@@ -157,6 +202,12 @@ Elevator --> ElevatorState
 
 Person --> PersonState
 Person --> Direction : DesiredDirection
+
+RoutingStrategyFactory ..> RoutingStrategyType : maps
+RoutingStrategyFactory ..> LookRoutingStrategy : creates
+RoutingStrategyFactory ..> ScanRoutingStrategy : creates
+RoutingStrategyFactory ..> SstfRoutingStrategy : creates
+SstfRoutingStrategy --> NearestStopRoutingStrategy : delegates
 
 SystemStateSnapshot *-- "1..*" ElevatorStateSnapshot : elevators
 SystemStateSnapshot *-- "1..*" FloorStateSnapshot : floors
