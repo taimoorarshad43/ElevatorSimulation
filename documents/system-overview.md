@@ -104,6 +104,12 @@ While optimizing for efficiency and less bloat, keep these invariants stable:
 - Strategy selection behavior and tie-break semantics.
 - Validation behavior for invalid trips/configurations.
 
+Extension direction already captured in ADRs:
+
+- Keep simulation time represented as discrete steps.
+- Optionally define explicit step duration (`stepDurationMs`) later.
+- Support variable elevator speed later via movement-per-step policies while preserving deterministic tick ordering.
+
 ## Related Documents
 
 - `documents/domain-and-behavior.md`

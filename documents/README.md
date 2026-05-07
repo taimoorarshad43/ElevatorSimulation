@@ -1,6 +1,6 @@
-# Elevator Simulation (CLI, layered + strategy)
+# Elevator Simulation Documentation
 
-This project is a **.NET 8** CLI elevator simulator. Defaults: **3 elevators** on floors **0–9** (inclusive), and supports configurable elevator count, floor range, and energy model inputs at startup. Time advances only when you run `step`; each step updates every elevator in lockstep.
+This project is a **.NET 8** elevator simulation engine with both CLI and HTTP API surfaces, plus a React frontend for visualization. Defaults are **3 elevators** on floors **0–9** (inclusive), with configurable elevator count, floor range, and energy model inputs. Time advances only when you run a simulation step; each step updates every elevator in lockstep.
 
 ## SDLC Documentation Set
 
@@ -23,8 +23,8 @@ Use this set as the primary planning/design artifact bundle (kept alongside code
 - Discrete-time simulation via `step`
 - Multiple concurrent requests (stops queued per car)
 - Invalid floor requests return `false`
-- A request for the **current floor** is a no-op and returns `true`
-- Out of scope by design: doors, emergency stop, real-time threading
+- A request with the same start/destination floor is rejected (`false`)
+- Out of scope by design: emergency stop, real-time threading, and realistic door timing/safety systems
 
 ## Solution layout
 
@@ -32,10 +32,12 @@ Use this set as the primary planning/design artifact bundle (kept alongside code
 |------|------|
 | `ElevatorSimulation.Domain/` | Entities (`Elevator`, `Person`), enums, and **`IElevatorRoutingStrategy`** plus implementations (e.g. `LookRoutingStrategy`, `ScanRoutingStrategy`, `SstfRoutingStrategy`). |
 | `ElevatorSimulation.Application/` | **`ElevatorController`**, **`IElevatorScheduler`**, and `NearestElevatorScheduler` (which car serves a person pickup). |
+| `ElevatorSimulation.Api/` | ASP.NET Core API (`/api/simulation/*`) backed by stateful `SimulationHost`. |
 | `ElevatorSimulation.Cli/` | Console entry point and command parsing. |
 | `ElevatorSimulation.Tests/` | xUnit test project covering controller flow, scheduler behavior, and routing behavior. |
+| `frontend/` | React + Three.js UI for configuration, stepping, and visualization. |
 
-The solution file is [`ElevatorSimulation.sln`](./ElevatorSimulation.sln) and includes the three projects above.
+The solution file is [`ElevatorSimulation.sln`](./ElevatorSimulation.sln) and includes the .NET projects above; `frontend/` is an npm workspace folder outside the `.sln`.
 
 ## Running instructions
 
@@ -119,6 +121,23 @@ Run tests at the solution root with:
 ```bash
 dotnet test
 ```
+
+### API and frontend quick start
+
+Run API from solution root:
+
+```bash
+dotnet run --project ElevatorSimulation.Api/ElevatorSimulation.Api.csproj
+```
+
+Run frontend from `frontend/`:
+
+```bash
+npm install
+npm run dev
+```
+
+Frontend uses `VITE_API_BASE_URL` if set, otherwise defaults to `http://localhost:5225`.
 
 ## CLI commands (details)
 

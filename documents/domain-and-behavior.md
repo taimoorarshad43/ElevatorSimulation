@@ -157,3 +157,10 @@ sequenceDiagram
 1. Update `IElevatorScheduler` implementation(s).
 2. Verify assignment + capacity edge cases in `ElevatorControllerTests`.
 3. Confirm API and frontend behavior stays deterministic under new policy.
+
+### Add simulation clock or variable elevator speed
+
+1. Keep `Step()` as the deterministic orchestration boundary in `ElevatorController`.
+2. Introduce explicit clock semantics (`stepDurationMs` or equivalent) at configuration/model layer.
+3. Add per-elevator speed policy (for example, `floorsPerStep` or movement budget) in domain/application logic, not transport layers.
+4. Preserve snapshot and API compatibility by extending fields additively where possible.

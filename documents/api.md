@@ -2,6 +2,8 @@
 
 This API exposes a single in-memory simulation instance for frontend visualization and control.
 
+For complete contract details and compatibility guidance, use `documents/api-contract.md` as the canonical document. This file is a quick reference.
+
 ## Base behavior
 
 - The simulation is stateful and mutable in-memory.
@@ -13,6 +15,9 @@ This API exposes a single in-memory simulation instance for frontend visualizati
 
 ### `GET /api/simulation/state`
 Returns the current simulation snapshot.
+
+### `GET /api/simulation/config`
+Returns the currently active simulation configuration.
 
 ### `POST /api/simulation/config`
 Apply configuration and reset simulation.
