@@ -7,6 +7,11 @@ using ElevatorSimulation.Application.Models;
 
 namespace ElevatorSimulation.Application.Controllers;
 
+// This class orchestrates the elevator system
+// It handles the scheduling of elevators and the routing of people
+// It also keeps track of the system state and the energy consumed
+// It is the entry point for the CLI interface and the API
+
 public sealed class ElevatorController
 {
     public const int DefaultElevatorCount = 3;
@@ -18,7 +23,7 @@ public sealed class ElevatorController
     private readonly Dictionary<int, Queue<Person>> _waitingPeopleByFloor = [];
     private readonly Dictionary<int, Person> _people = [];
     private readonly IElevatorScheduler _scheduler;
-    private int _nextPersonId = 1;
+    private int _nextPersonId = 1;                      // In the future we can use a GUID for the person ID but for now we'll use a simple integer
     private readonly int _minFloor;
     private readonly int _maxFloor;
 
@@ -43,6 +48,7 @@ public sealed class ElevatorController
     }
 
     // Constructor initializes scheduler with per-elevator routing strategy selection.
+    // Used for when we want to have different elevators have different routing strategies.
     public ElevatorController(
         IElevatorScheduler scheduler,
         Func<int, IElevatorRoutingStrategy> routingSelector,
@@ -83,6 +89,9 @@ public sealed class ElevatorController
         }
     }
 
+    // Handles a person request
+    // Adds the person to the waiting queue for the start floor
+    // Assigns the person to an elevator if there is one available
     public bool HandlePersonRequest(int startFloor, int destinationFloor)
     {
         if (!IsValidFloor(startFloor) || !IsValidFloor(destinationFloor) || startFloor == destinationFloor)
@@ -105,6 +114,7 @@ public sealed class ElevatorController
     }
 
     // All this does is call the step method on each elevator
+    // Also keeps track of how many steps the controller has taken
     public void Step()
     {
         TotalControllerSteps++;
@@ -135,6 +145,8 @@ public sealed class ElevatorController
 
     public int ArrivedPeopleCount => _people.Values.Count(person => person.State == PersonState.Arrived);
 
+    // Returns a snapshot of the system state
+    // Need this for our CLI interface as well as the API
     public SystemStateSnapshot GetSystemState()
     {
         var elevatorSnapshots = _elevators
@@ -231,6 +243,9 @@ public sealed class ElevatorController
         }
     }
 
+    // Helper method to board waiting people at the current floor
+    // If the elevator is at the current floor and has waiting people, it will board them
+    // If the elevator is not at the current floor, it will not board any people
     private void BoardWaitingPeopleAtCurrentFloor(Elevator elevator)
     {
         if (!_waitingPeopleByFloor.TryGetValue(elevator.CurrentFloor, out var queue) || queue.Count == 0)
@@ -263,6 +278,7 @@ public sealed class ElevatorController
         }
     }
 
+    // Helper method to count the steps for each person
     private void CountActivePersonStepTimings()
     {
         foreach (var person in _people.Values)
@@ -280,6 +296,8 @@ public sealed class ElevatorController
         }
     }
 
+    // Helper method to convert a person to a snapshot
+    // Used for the CLI interface and the API
     private static PersonSnapshot ToPersonSnapshot(Person person)
         => new(
             PersonId: person.Id,

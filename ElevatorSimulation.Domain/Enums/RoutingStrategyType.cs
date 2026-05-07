@@ -2,7 +2,7 @@ namespace ElevatorSimulation.Domain.Enums;
 
 public enum RoutingStrategyType
 {
-    Look,
-    Scan,
-    Sstf
+    Look = 0,
+    Scan = 1,
+    Sstf = 2
 }

@@ -2,6 +2,8 @@ using ElevatorSimulation.Domain.Interfaces;
 
 namespace ElevatorSimulation.Domain.Energy;
 
+// Energy model that calculates the energy cost of moving the elevator based on the capacity
+// For now keeping this as linear but can add more models later
 public sealed class LinearEnergyModel : IElevatorEnergyModel
 {
     public const decimal DefaultBaseMoveEnergy = 1m;

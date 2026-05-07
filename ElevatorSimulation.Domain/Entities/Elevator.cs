@@ -6,6 +6,8 @@ namespace ElevatorSimulation.Domain.Entities;
 
 public sealed class Elevator
 {
+    // Implementing information expert pattern
+    // The elevator is the expert on its own state and behavior
     private readonly SortedSet<int> _stops = [];
     private readonly IElevatorRoutingStrategy _routing;
     private readonly IElevatorEnergyModel _energyModel;
@@ -14,10 +16,12 @@ public sealed class Elevator
     private bool _doorClosePending;
 
     public const int DefaultCapacity = 8;
-    public const int MaxCapacity = 15;
+    public const int MaxCapacity = 15;      // For now keeping this as hardcoded max
 
     // Constructor
     // Give the elevator an id, start floor, and routing strategy
+
+    // Two constructors, one default and one for dependency injection
     public Elevator(int id, int startFloor, int minFloor, int maxFloor, IElevatorRoutingStrategy routing, int capacity = DefaultCapacity)
         : this(id, startFloor, minFloor, maxFloor, routing, new LinearEnergyModel(), capacity)
     {
@@ -107,7 +111,7 @@ public sealed class Elevator
         var floorBeforeStep = CurrentFloor;
         var stopsBeforeStep = _stops.ToHashSet();
 
-        _routing.Step(this);
+        _routing.Step(this);        // Elevators can have different routing strategies
 
         State = floorBeforeStep == CurrentFloor
             ? ElevatorState.Idle
@@ -169,6 +173,8 @@ public sealed class Elevator
         return departingPeople;
     }
 
+    // Internal helper methods to set the direction for routing and move the elevator one floor up or down
+    // Used by the routing strategy files
     internal void SetDirectionForRouting(Direction direction)
         => Direction = direction;
 
@@ -208,6 +214,7 @@ public sealed class Elevator
     public static bool IsValidCapacity(int capacity)
         => capacity > 0 && capacity <= MaxCapacity;
 
+    // Used by the AddStop method to queue the door cycle
     private void QueueDoorCycle()
     {
         if (_doorOpenPending || _doorClosePending || State == ElevatorState.OpeningDoors || State == ElevatorState.ClosingDoors)

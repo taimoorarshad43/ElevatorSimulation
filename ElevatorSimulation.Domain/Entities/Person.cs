@@ -4,6 +4,8 @@ namespace ElevatorSimulation.Domain.Entities;
 
 public sealed class Person
 {
+    // Implementing information expert pattern
+    // The person is the expert on its own state and behavior
     public Person(int id, int startFloor, int destinationFloor)
     {
         Id = id;
@@ -54,6 +56,7 @@ public sealed class Person
         AssignedElevatorId = null;
     }
 
+    // We want the Person instance to keep count of their own steps
     public void CountStep()
     {
         if (State == PersonState.InHall)

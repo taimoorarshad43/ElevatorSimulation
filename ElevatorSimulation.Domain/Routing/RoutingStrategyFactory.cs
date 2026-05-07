@@ -3,6 +3,7 @@ using ElevatorSimulation.Domain.Interfaces;
 
 namespace ElevatorSimulation.Domain.Routing;
 
+// Factory for creating routing strategies and is useful for when the API wants to add new routing strategies
 public static class RoutingStrategyFactory
 {
     public static IElevatorRoutingStrategy Create(RoutingStrategyType strategyType)

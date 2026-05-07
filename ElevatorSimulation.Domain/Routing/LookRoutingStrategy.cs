@@ -6,6 +6,7 @@ namespace ElevatorSimulation.Domain.Routing;
 
 // LOOK: sweep in the current direction only as far as the outermost pending stop,
 // then reverse (does not ride to blank roof/ground like classic SCAN).
+// Considered to the most optimal routing strategy for this assignment
 public sealed class LookRoutingStrategy : IElevatorRoutingStrategy
 {
     public void Step(Elevator elevator)

@@ -2,6 +2,9 @@ using ElevatorSimulation.Domain.Enums;
 
 namespace ElevatorSimulation.Application.Models;
 
+// Snapshot of the system state
+// Used for the CLI interface and the API
+// Gives a quick overview of the system state including steps, energy consumed, and people count as well as other details
 public sealed record SystemStateSnapshot(
     int MinFloor,
     int MaxFloor,
