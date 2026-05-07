@@ -5,7 +5,7 @@ using ElevatorSimulation.Domain.Interfaces;
 namespace ElevatorSimulation.Domain.Routing;
 
 // SCAN: continue sweeping to building boundary in current direction before reversing.
-// Good but not as optimal as LOOK
+
 public sealed class ScanRoutingStrategy : IElevatorRoutingStrategy
 {
     public void Step(Elevator elevator)

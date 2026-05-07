@@ -14,7 +14,7 @@ if (!TryParseStartupOptions(args, out var options))
     return;
 }
 
-// Default routing strategy is LOOK - will add SCAN, FCFS, etc. later
+// Default routing strategy is LOOK but can also use SCAN or SSTF
 ElevatorController controller;
 try
 {

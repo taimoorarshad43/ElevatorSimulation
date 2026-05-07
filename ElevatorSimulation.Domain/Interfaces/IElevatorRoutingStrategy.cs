@@ -2,7 +2,7 @@ using ElevatorSimulation.Domain.Entities;
 
 namespace ElevatorSimulation.Domain.Interfaces;
 
-// Pluggable per-step car routing (LOOK, SCAN, FCFS, ...).
+// Pluggable per-step car routing (LOOK, SCAN, SSTF).
 // Implementations call the internal helpers on Elevator.
 public interface IElevatorRoutingStrategy
 {

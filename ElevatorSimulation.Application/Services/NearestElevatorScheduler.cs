@@ -6,7 +6,6 @@ namespace ElevatorSimulation.Application.Services;
 
 public sealed class NearestElevatorScheduler : IElevatorScheduler
 {
-    // Constructor
     // Selects the nearest elevator to the pickup floor.
     public Elevator SelectElevator(IEnumerable<Elevator> elevators, int requestFloor, Direction requestedDirection)
     {

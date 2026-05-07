@@ -10,7 +10,7 @@ namespace ElevatorSimulation.Application.Controllers;
 // This class orchestrates the elevator system
 // It handles the scheduling of elevators and the routing of people
 // It also keeps track of the system state and the energy consumed
-// It is the entry point for the CLI interface and the API
+// It is the entry point for the CLI interface
 
 public sealed class ElevatorController
 {
