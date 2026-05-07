@@ -239,7 +239,7 @@ public class ElevatorControllerTests
         int maxFloor = ElevatorController.DefaultMaxFloor)
         => new(
             new NearestElevatorScheduler(),
-            new NearestStopRoutingStrategy(),
+            new SstfRoutingStrategy(),
             energyModel: energyModel,
             elevatorCount: elevatorCount,
             elevatorCapacity: elevatorCapacity,

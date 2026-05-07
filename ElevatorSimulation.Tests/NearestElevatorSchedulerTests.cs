@@ -10,7 +10,7 @@ public class NearestElevatorSchedulerTests
     [Fact]
     public void SelectElevator_ReturnsNearestElevator()
     {
-        var routing = new NearestStopRoutingStrategy();
+        var routing = new SstfRoutingStrategy();
         var scheduler = new NearestElevatorScheduler();
         var elevators = new List<Elevator>
         {
@@ -27,7 +27,7 @@ public class NearestElevatorSchedulerTests
     [Fact]
     public void SelectElevator_WhenDistanceTies_ReturnsLowerElevatorId()
     {
-        var routing = new NearestStopRoutingStrategy();
+        var routing = new SstfRoutingStrategy();
         var scheduler = new NearestElevatorScheduler();
         var elevators = new List<Elevator>
         {

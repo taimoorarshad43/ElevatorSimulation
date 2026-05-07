@@ -20,7 +20,7 @@ This project is a **.NET 8** CLI elevator simulator. Defaults: **3 elevators** o
 
 | Path | Role |
 |------|------|
-| `ElevatorSimulation.Domain/` | Entities (`Elevator`, `Person`), enums, and **`IElevatorRoutingStrategy`** plus implementations (e.g. `LookRoutingStrategy`, `NearestStopRoutingStrategy`). |
+| `ElevatorSimulation.Domain/` | Entities (`Elevator`, `Person`), enums, and **`IElevatorRoutingStrategy`** plus implementations (e.g. `LookRoutingStrategy`, `ScanRoutingStrategy`, `SstfRoutingStrategy`). |
 | `ElevatorSimulation.Application/` | **`ElevatorController`**, **`IElevatorScheduler`**, and `NearestElevatorScheduler` (which car serves a person pickup). |
 | `ElevatorSimulation.Cli/` | Console entry point and command parsing. |
 | `ElevatorSimulation.Tests/` | xUnit test project covering controller flow, scheduler behavior, and routing behavior. |

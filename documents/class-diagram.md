@@ -63,10 +63,6 @@ class LookRoutingStrategy {
   +Step(elevator: Elevator) void
 }
 
-class NearestStopRoutingStrategy {
-  +Step(elevator: Elevator) void
-}
-
 class ScanRoutingStrategy {
   +Step(elevator: Elevator) void
 }
@@ -181,7 +177,6 @@ class RoutingStrategyType {
 }
 
 IElevatorRoutingStrategy <|.. LookRoutingStrategy
-IElevatorRoutingStrategy <|.. NearestStopRoutingStrategy
 IElevatorRoutingStrategy <|.. ScanRoutingStrategy
 IElevatorRoutingStrategy <|.. SstfRoutingStrategy
 IElevatorScheduler <|.. NearestElevatorScheduler
@@ -207,7 +202,6 @@ RoutingStrategyFactory ..> RoutingStrategyType : maps
 RoutingStrategyFactory ..> LookRoutingStrategy : creates
 RoutingStrategyFactory ..> ScanRoutingStrategy : creates
 RoutingStrategyFactory ..> SstfRoutingStrategy : creates
-SstfRoutingStrategy --> NearestStopRoutingStrategy : delegates
 
 SystemStateSnapshot *-- "1..*" ElevatorStateSnapshot : elevators
 SystemStateSnapshot *-- "1..*" FloorStateSnapshot : floors
