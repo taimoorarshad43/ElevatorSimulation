@@ -113,6 +113,6 @@ Extension direction already captured in ADRs:
 ## Related Documents
 
 - `documents/domain-and-behavior.md`
-- `documents/api-contract.md`
+- `documents/api.md`
 - `documents/testing-strategy.md`
 - `documents/adr/`

@@ -88,4 +88,4 @@ When optimizing for less bloat/greater efficiency, prioritize regression checks 
 
 - Behavior documented in `documents/domain-and-behavior.md` or ADR if design-level.
 - Tests updated/added to encode the intended rule.
-- API doc (`documents/api-contract.md`) updated if contract is affected.
+- API doc (`documents/api.md`) updated if contract is affected.
