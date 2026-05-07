@@ -2,6 +2,16 @@
 
 This project is a **.NET 8** CLI elevator simulator. Defaults: **3 elevators** on floors **0–9** (inclusive), and supports configurable elevator count, floor range, and energy model inputs at startup. Time advances only when you run `step`; each step updates every elevator in lockstep.
 
+## SDLC Documentation Set
+
+Use this set as the primary planning/design artifact bundle (kept alongside code for easy updates during refactors):
+
+- `documents/system-overview.md`
+- `documents/domain-and-behavior.md`
+- `documents/api-contract.md`
+- `documents/testing-strategy.md`
+- `documents/adr/README.md`
+
 ## Requirements covered
 
 - Configurable elevator count (default `3`), capped at total floor count
