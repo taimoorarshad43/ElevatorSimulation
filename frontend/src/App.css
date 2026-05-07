@@ -1,0 +1,288 @@
+.layout {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  min-height: 100vh;
+}
+
+.panel {
+  width: 360px;
+  min-width: 360px;
+  border-left: 1px solid #d0d7e2;
+  background: #f8fafc;
+  padding: 18px;
+  overflow-y: auto;
+  transition:
+    width 0.22s ease,
+    min-width 0.22s ease,
+    padding 0.22s ease;
+}
+
+.panel.collapsed {
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  border-left: none;
+  overflow: hidden;
+}
+
+.panel.collapsed > * {
+  display: none;
+}
+
+.panel h1 {
+  margin: 0;
+  font-size: 24px;
+  color: #0f172a;
+}
+
+.subtitle {
+  margin-top: 8px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.card {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid #d0d7e2;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  color: #0f172a;
+}
+
+.card h3 {
+  margin: 12px 0 8px;
+  font-size: 14px;
+  color: #475569;
+}
+
+.grid-two {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #334155;
+}
+
+input,
+select,
+button {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+input[type="range"] {
+  padding: 0;
+}
+
+button {
+  cursor: pointer;
+  font-weight: 600;
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.strategy-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.error {
+  margin-top: 10px;
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 13px;
+}
+
+.visualization {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: #ffffff;
+  min-height: 100vh;
+}
+
+.panel-toggle {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stats-grid article {
+  border: 1px solid #d0d7e2;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.stats-grid span {
+  display: block;
+  color: #64748b;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.stats-grid strong {
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.scene-card {
+  border: 1px solid #d0d7e2;
+  border-radius: 12px;
+  overflow: hidden;
+  height: calc(100vh - 116px);
+  min-height: 560px;
+  background: #ffffff;
+}
+
+.scene-card.loading {
+  display: grid;
+  place-items: center;
+  color: #334155;
+}
+
+.rides-panel {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: min(620px, calc(100% - 36px));
+  border: 1px solid #d0d7e2;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(3px);
+  z-index: 8;
+}
+
+.rides-panel.collapsed {
+  width: auto;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.rides-toggle {
+  margin: 10px;
+}
+
+.rides-content {
+  padding: 0 12px 12px;
+  max-height: min(42vh, 340px);
+  overflow-y: auto;
+}
+
+.rides-content h2 {
+  margin: 2px 0 10px;
+  color: #0f172a;
+  font-size: 18px;
+}
+
+.people-card {
+  border: 1px solid #d0d7e2;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 12px;
+}
+
+.people-card h2 {
+  margin: 0 0 10px;
+  color: #0f172a;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #0f172a;
+}
+
+th {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.empty {
+  color: #64748b;
+}
+
+@media (max-width: 1200px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel {
+    width: 100%;
+    min-width: 100%;
+    border-left: none;
+    border-top: 1px solid #d0d7e2;
+  }
+
+  .scene-card {
+    height: calc(100vh - 168px);
+    min-height: 500px;
+  }
+
+  .rides-panel {
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
