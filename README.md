@@ -106,14 +106,67 @@ CLI tutorial (optional):
 dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj
 ```
 
+CLI with startup configuration (elevator count, capacity, floor range, and energy model):
+
+```bash
+dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- \
+  [elevatorCount] [elevatorCapacity] [minFloor maxFloor] [baseMoveEnergy energyPerAdditionalCapacityUnit]
+```
+
+Startup argument rules:
+
+- Allowed argument counts are `0`, `1`, `2`, `4`, or `6` (not `3` or `5`).
+- Defaults are used for omitted trailing values.
+- `elevatorCount` must be `> 0` and cannot exceed total floors (`maxFloor - minFloor + 1`).
+- `elevatorCapacity` must be between `1` and `15`.
+- `minFloor` must be less than `maxFloor`.
+
+Startup argument reference:
+
+| Position | Name | Default | Meaning |
+|---|---|---|---|
+| 1 | `elevatorCount` | `3` | Number of elevators created |
+| 2 | `elevatorCapacity` | `8` | Capacity per elevator |
+| 3 | `minFloor` | `0` | Lowest floor (inclusive) |
+| 4 | `maxFloor` | `9` | Highest floor (inclusive) |
+| 5 | `baseMoveEnergy` | `1.0` | Base per-move energy cost |
+| 6 | `energyPerAdditionalCapacityUnit` | `1.5` | Added per-move energy per capacity unit above 1 |
+
+Examples:
+
+```bash
+# Defaults
+dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj
+
+# 5 elevators, default capacity/floors/energy
+dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- 5
+
+# 5 elevators, capacity 10
+dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- 5 10
+
+# 5 elevators, capacity 10, floors 0..99
+dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- 5 10 0 99
+
+# Full configuration (including energy model)
+dotnet run --project ElevatorSimulation.Cli/ElevatorSimulation.Cli.csproj -- 5 10 0 99 1.0 0.25
+```
+
 Then run:
 
+
+
 ```text
-person 0 5
-step
+person [startFloor] [destinationFloor]
+step [count]
 status
 json
 ```
+
+Adding a person puts a person on the floor and will be picked up by the nearest elevator.
+
+Use step to advance the simulation by one step or multiple steps with the count parameter.
+
+For the CLI there is not auto step functionality. You must manually step the simulation by one step or multiple steps with the count parameter.
 
 Interaction model:
 
